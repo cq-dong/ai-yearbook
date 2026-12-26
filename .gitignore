@@ -27,6 +27,7 @@
 *.key
 *.html
 !docs/index.html
+!docs/portraits/index.html
 !examples/rooftop/*.html
 !skills/ai-yearbook/assets/**/*.html
 *.pyc

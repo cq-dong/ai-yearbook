@@ -41,5 +41,11 @@ def check():
         assert book['annual']['pages'][0]['refs'][1]['who']=='AI'
         assert all(t not in text for t in (str(root),'DO_NOT_PRINT','/Users/'))
         assert all(t not in text for t in ('<script src=','src="https:','<iframe src="http'))
+        # A clean checkout must include both playable public examples and the README assets.
+        gallery=(ROOT/'docs/portraits/index.html').read_text(encoding='utf8')
+        assert gallery.count('data:image/webp;base64,')==18 and '__ATLAS__' not in gallery
+        assert (ROOT/'docs/index.html').is_file()
+        for uri in re.findall(r'<img src="([^"]+)"',(ROOT/'README.md').read_text(encoding='utf8')):
+            if not uri.startswith('https://'):assert (ROOT/uri).is_file(),uri
         print('OK: four install targets, safe re-install, ZIP, fictional dialogue demo')
 if __name__=='__main__':check()
