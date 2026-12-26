@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 620" width="600" height="620">
+<defs>
+ <linearGradient id="rim" x1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#b5f6ff"/><stop offset=".52" stop-color="#719cff"/><stop offset=".72" stop-color="#483ca9"/><stop offset=".92" stop-color="#abb4ff"/><stop offset="1" stop-color="#ffc4f6"/></linearGradient>
+ <radialGradient id="cer" cx=".28" cy=".14" r=".92"><stop stop-color="white"/><stop offset=".26" stop-color="#e4f6ff"/><stop offset=".58" stop-color="#91b2fb"/><stop offset=".78" stop-color="#626acf"/><stop offset=".9" stop-color="#514091"/><stop offset="1" stop-color="#9c8bea"/></radialGradient>
+ <radialGradient id="glass" cx=".48" cy=".55" r=".64"><stop stop-color="#030c23"/><stop offset=".56" stop-color="#071337"/><stop offset=".72" stop-color="#18295d"/><stop offset=".86" stop-color="#3c4888"/><stop offset="1" stop-color="#8fdbff"/></radialGradient>
+ <linearGradient id="glint" x2=".25" y2="1"><stop stop-color="white" stop-opacity=".92"/><stop offset=".65" stop-color="#91ceff" stop-opacity=".14"/><stop offset="1" stop-color="#92c9ff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="wire" x1="0" y1="0" x2=".9" y2=".34"><stop stop-color="#4e5894"/><stop offset=".42" stop-color="#a8e1ff"/><stop offset=".76" stop-color="#656bef"/><stop offset="1" stop-color="#2f3677"/></linearGradient>
+ <radialGradient id="sun" cx=".32" cy=".21" r=".9"><stop stop-color="#fffabe"/><stop offset=".36" stop-color="#ffce71"/><stop offset=".74" stop-color="#ff875b"/><stop offset="1" stop-color="#df5686"/></radialGradient>
+ <radialGradient id="ear" cx=".66" cy=".51" r=".55"><stop stop-color="#121837"/><stop offset=".54" stop-color="#25346e"/><stop offset=".6" stop-color="#788ae2"/><stop offset=".68" stop-color="#39438b"/><stop offset=".86" stop-color="#464998"/><stop offset="1" stop-color="#baeeff"/></radialGradient>
+ <filter id="glow" x="-100%" width="300%" y="-100%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+ <filter id="soft" x="-100%" width="300%" y="-100%" height="300%"><feGaussianBlur stdDeviation="17"/></filter>
+ <pattern id="pixels" patternUnits="userSpaceOnUse" width="5" height="5"><circle cx="2.5" cy="2.5" r="1" fill="#6896ff" opacity=".23"/></pattern>
+ <path id="shell" d="M103 248C103 145 175 108 300 108S497 145 497 248 432 400 298 400 103 357 103 248Z"/>
+ <path id="mask" d="M121 252C121 175 177 150 274 150S439 168 439 252 388 369 275 369 121 335 121 252Z"/>
+ <path id="star" d="M0 -20 Q3 -3 18 0 Q3 3 0 20 Q-3 3 -18 0 Q-3 -3 0 -20Z"/>
+</defs>
+<g transform="rotate(-10 300 290)">
+ <path d="M285 110C281 80 300 71 326 55" stroke="url(#wire)" stroke-width="10" fill="none"/>
+ <circle cx="327" cy="51" r="30" fill="#ffac55" filter="url(#soft)" opacity=".7"/>
+ <circle cx="327" cy="51" r="18" fill="url(#sun)" stroke="#ffe8be" stroke-width="2"/><ellipse cx="321" cy="45" rx="6" ry="4" fill="white"/>
+ <path d="M290 495 Q303 580 324 593 Q383 552 369 483Z" fill="#72e5ff" filter="url(#soft)" opacity=".5"/>
+ <g transform="rotate(8 300 433)">
+ <rect x="255" y="491" width="107" height="36" rx="18" fill="url(#ear)"/><ellipse cx="308" cy="519" rx="37" ry="6" fill="#72feee" filter="url(#glow)"/><ellipse cx="308" cy="519" rx="35" ry="4" fill="#b3ffef"/>
+ <path d="M229 385C210 418 224 507 282 511Q312 515 346 509C392 497 414 407 377 379Z" fill="url(#cer)" stroke="url(#rim)" stroke-width="3"/>
+ <path d="M244 408Q289 429 359 413" stroke="#1c2c73" stroke-width="5" fill="none" opacity=".43"/>
+ <g transform="translate(291 458) rotate(3)"><circle r="26" fill="url(#ear)"/><circle r="21" fill="#132257"/><use href="#star" fill="#5dfbe6" filter="url(#glow)"/><use href="#star" fill="#9bffef"/></g>
+ <path d="M203 398C183 376 145 417 140 460 136 504 157 502 190 465 216 435 222 412 203 398Z" fill="url(#cer)" stroke="url(#rim)" stroke-width="3"/>
+ <path d="M403 412C398 368 432 370 459 392S498 454 473 464 407 439 403 412Z" fill="url(#cer)" stroke="url(#rim)" stroke-width="3"/>
+ </g>
+ <rect x="77" y="196" width="77" height="122" rx="38" fill="url(#cer)" stroke="url(#rim)" stroke-width="4"/>
+ <rect x="80" y="224" width="12" height="65" rx="6" fill="#97fffb"/>
+ <use href="#shell" fill="url(#cer)" stroke="url(#rim)" stroke-width="5"/>
+ <path d="M158 153 C207 106 365 97 429 155 342 123 210 136 158 173Z" fill="#fff" opacity=".48"/>
+ <use href="#mask" fill="url(#glass)" stroke="#2f4378" stroke-width="9"/>
+ <use href="#mask" fill="url(#pixels)" stroke="url(#rim)" stroke-width="3"/>
+ <path d="M137 252C140 189 184 163 274 163Q340 163 379 187C312 166 219 192 163 269Q151 287 137 252Z" fill="url(#glint)" opacity=".68"/>
+ <path d="M162 213Q180 186 223 179" fill="none" stroke="#feffff" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+ <path d="M345 349Q409 333 419 289" stroke="#9ea0ff" fill="none" opacity=".6" stroke-width="3" stroke-linecap="round"/>
+ <g fill="#ff9977"><g filter="url(#glow)"><ellipse cx="180" cy="291" rx="19" ry="6"/><ellipse cx="361" cy="291" rx="19" ry="6"/></g><g fill="#ffc09c"><circle cx="174" cy="291" r="3"/><circle cx="183" cy="291" r="3"/><circle cx="192" cy="291" r="3"/><circle cx="352" cy="291" r="3"/><circle cx="361" cy="291" r="3"/><circle cx="370" cy="291" r="3"/></g></g>
+ <g id="expression">
+ <g id="eyes"><g filter="url(#glow)" fill="#51ffe9"><rect x="192" y="223" width="32" height="56" rx="16"/><rect x="315" y="223" width="32" height="56" rx="16"/></g>
+ <g fill="#82ffef"><rect x="194" y="225" width="28" height="52" rx="14"/><rect x="317" y="225" width="28" height="52" rx="14"/></g>
+ <g fill="#fff"><ellipse cx="204" cy="236" rx="6" ry="7"/><ellipse cx="327" cy="236" rx="6" ry="7"/></g></g>
+ <path d="M251 284Q268 306 286 284" fill="none" stroke="#85ffed" stroke-width="8" stroke-linecap="round"/>
+ </g>
+ <ellipse cx="481" cy="255" rx="49" ry="77" fill="url(#wire)" stroke="url(#rim)" stroke-width="4"/>
+ <ellipse cx="498" cy="255" rx="43" ry="71" fill="url(#ear)" stroke="url(#rim)" stroke-width="4"/>
+ <ellipse cx="502" cy="255" rx="29" ry="52" fill="none" stroke="#89fff3" stroke-width="4"/>
+ <ellipse cx="502" cy="255" rx="29" ry="52" fill="none" stroke="#89fff3" stroke-width="8" filter="url(#glow)"/>
+ <g transform="translate(503 254) scale(.72 1.1)" fill="#9ffcf6"><rect x="-14" y="-8" width="5" height="16" rx="2"/><rect x="-3" y="-17" width="5" height="34" rx="2"/><rect x="8" y="-11" width="5" height="22" rx="2"/></g>
+</g>
+</svg>

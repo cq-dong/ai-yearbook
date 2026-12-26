@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>__YEAR__ · 我的 AI 编程年报</title>
+<style>
+:root{--ink:#142443;--blue:#304bd5;--sky:#e3eaff;--mist:#f1f5fc;--line:#cbd6e8;--orange:#e9542f;--muted:#516481;--white:#fff;--jade:#127e76;--wide:1140px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--mist);font:16px/1.65 "Avenir Next","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}a{color:inherit;text-decoration:none}button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;padding:0}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #bd520c;outline-offset:4px}button:disabled{cursor:default}h1,h2,h3,p,figure{margin:0}b,strong,h1,h2,h3{font-weight:650}h1,h2{letter-spacing:-.05em;line-height:1.18;text-wrap:balance}h1{font-size:clamp(48px,5.6vw,84px)}h2{font-size:clamp(29px,3.45vw,46px)}h3{font-size:21px;line-height:1.4}small,.muted,figcaption{color:var(--muted);font-size:14px}small{display:block}header,main,footer{width:min(var(--wide),90%);margin:auto}header,nav,.flex,.brand,.switch,.legend{display:flex;align-items:center}header,.flex{justify-content:space-between;gap:14px}header{padding:25px 0}nav{gap:32px;font-size:14px;font-weight:550}nav a:hover{color:var(--blue)}.brand{gap:11px;font-size:17px;font-weight:700;letter-spacing:-.02em}.brand svg{width:34px;height:34px}.save{background:var(--ink);color:white;padding:10px 18px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px}.save:hover{background:var(--blue)}.save svg{width:17px}.intro{display:grid;grid-template-columns:48% 52%;align-items:center;padding:26px 0 34px}.year{display:flex;align-items:center;gap:12px;color:var(--blue);font-weight:600;font-size:17px;margin-bottom:25px}.year i{height:2px;width:36px;background:currentColor}.intro-copy{padding-left:6px}.intro-copy p{margin:25px 0 30px;font-size:17px;line-height:1.9;color:var(--muted);max-width:26em}.intro-copy strong{color:var(--ink)}.clock{width:100%;position:relative}.clock svg{display:block;width:100%;overflow:visible}.clock text{font-family:inherit;fill:var(--muted)}.clock .big{font-size:44px;font-weight:650;letter-spacing:-2px;fill:var(--ink)}.clock .tick{font-size:14px;font-weight:600}.sector{cursor:pointer}.sector .bar{transition:fill .15s}.sector:hover .bar,.sector.active .bar{fill:var(--orange)}.sector.active .tick{fill:var(--orange);font-weight:bold}.clock figcaption{text-align:center;margin-top:-3px}.readout{display:inline-flex;align-items:center;gap:15px;min-width:min(100%,345px);max-width:100%;border-left:3px solid var(--orange);padding-left:17px}.readout b{display:block;font-size:16px}.readout small{margin-top:3px}.switch{gap:7px;margin-left:auto}.switch button{border:1px solid #b6c4d9;background:#fff9;width:36px;height:36px;font-size:25px;line-height:1;border-radius:50%}.switch button:hover{background:var(--sky)}.facts{display:grid;grid-template-columns:repeat(4,1fr);padding:28px 0;background:var(--ink);color:white;border-radius:20px}.facts div{padding-left:clamp(18px,4vw,54px)}.facts div+div{border-left:1px solid #ffffff36}.facts span{font-size:14px;color:#c9d6f0}.facts b{display:block;font-size:clamp(32px,4vw,49px);line-height:1.3;letter-spacing:-.04em}.facts em{font-style:normal;font-size:16px;font-weight:400;padding-left:6px}
+section{padding:82px 0 4px;scroll-margin-top:8px}.lead{color:var(--muted);font-size:17px;margin:15px 0 30px;max-width:52em}.shell{background:white;border-radius:22px;padding:clamp(18px,3.5vw,40px)}.months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;border-bottom:1px solid var(--line);padding-bottom:16px}.months button{font-size:14px;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;border-radius:9px;padding:9px 0}.months button b{font-size:13px;font-weight:550}.months button[aria-pressed=true],.months button:enabled:hover{color:var(--blue);background:var(--mist);font-weight:650}.months button:disabled{color:#8391aa}.months i{display:block;width:58%;background:#a4b8fc;border-radius:5px 5px 1px 1px}.months button[aria-pressed=true] i{background:var(--blue)}.two{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:32px 0 0}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 14px}.calendar b{font-size:12px;font-weight:500;text-align:center;color:var(--muted)}.calendar button{height:38px;border-radius:6px;font-size:14px;background:var(--mist);color:var(--muted)}.calendar button[aria-pressed=true]{outline:2px solid var(--orange);outline-offset:2px}.calendar button:enabled:hover{box-shadow:0 0 0 2px var(--ink)}.daychart{display:flex;height:120px;align-items:end;gap:4px;margin-top:15px;border-bottom:1px solid var(--line)}.daychart button{flex:1;display:flex;height:100%;align-items:end}.daychart i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0}.daychart button:is(:hover,[aria-pressed=true]) i{background:var(--orange)}.axis{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin:4px 0 12px}.evidence{margin-top:18px;color:var(--muted);font-size:15px}.legend{gap:5px;font-size:13px;color:var(--muted);flex-wrap:wrap}.legend i{width:13px;height:13px;border-radius:3px}.pills{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.pills span{font-size:14px;background:#eaf0ff;padding:4px 10px;border-radius:6px;color:#293e96}.insight{margin-top:22px;padding:18px 0;border-block:1px solid var(--line);font-size:16px}.insight strong{color:var(--blue)}.barrows{display:grid;gap:16px;margin-top:20px}.row{display:grid;grid-template-columns:minmax(6em,auto) 1fr minmax(4em,auto);align-items:center;gap:12px;font-size:15px}.row i{display:block;border-radius:6px;height:10px;background:var(--mist);overflow:hidden}.row i u{display:block;height:100%;border-radius:6px;background:var(--blue)}.row b{text-align:right;font-size:14px}.row small{font-size:12px}.row.grey i u{background:#91a1bb}.row.topic i u{background:var(--jade)}.split{display:grid;grid-template-columns:1fr 1fr;gap:7%}.split .row span{min-width:7em}.tables{overflow:auto}table{font-size:15px;border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{padding:13px 12px;border-bottom:1px solid #dce3f0}tr:last-child td{border:0}th{font-size:14px;color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}.tint{color:var(--blue);font-weight:650}.sectiontitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}select{background:var(--mist);font-size:15px;padding:7px 13px;border-radius:8px}summary{cursor:pointer;font-weight:600}details{padding:18px 0}details+details{border-top:1px solid var(--line)}details p,details li{max-width:58em;font-size:15px;color:var(--muted);margin-top:10px}details ul{padding-left:1.3em}footer{padding:38px 0 48px;font-size:14px;color:var(--muted)}footer a{font-weight:600}.badge{font-size:14px;text-align:center;background:#ffdfb9;color:#723510;padding:10px}.empty{padding-block:15vh}.empty p{margin:20px 0}.empty h1{font-size:42px}[hidden]{display:none!important}.scale{margin-bottom:20px}.scale small{max-width:65%}.time{white-space:nowrap}.topic b{min-width:8em}.topic i{background:#e6f3f3}
+@media(max-width:850px){.intro{grid-template-columns:50% 50%}.intro-copy p{font-size:16px}.year{font-size:15px;margin-bottom:18px}.intro-copy{padding-left:0}.intro-copy p{margin:16px 0 20px}.split{gap:34px;grid-template-columns:1fr}nav{gap:18px}nav a:nth-child(3){display:none}.readout{gap:10px;min-width:0}.readout small{font-size:12px}.two{gap:4%}.calendar{gap:5px}.brand{font-size:16px}section{padding-top:58px}.clock figcaption{font-size:12px}}
+@media(max-width:690px){header,main,footer{width:91%}header{padding:18px 0}nav a{display:none}.brand{gap:8px;font-size:15px}.brand svg{width:29px;height:29px}.save{font-size:13px;padding:9px 12px}.intro{grid-template-columns:1fr;padding:24px 0 22px}.intro-copy{padding:0 3px}.intro-copy h1{font-size:clamp(41px,10vw,54px)}.intro-copy h1 br{display:block}.intro-copy p{margin:18px 0 20px;font-size:15px}.readout{width:100%;min-height:53px}.readout small{font-size:13px}.clock{max-width:450px;margin:12px auto 0}.clock .tick{font-size:17px}.clock figcaption{font-size:13px}.facts{grid-template-columns:1fr 1fr;gap:20px 0;padding:22px 0}.facts div:nth-child(3){border:0}.facts div{padding-left:24px}.two{grid-template-columns:1fr;gap:30px;margin-top:24px}.lead{font-size:15px;margin:12px 0 24px}.shell{border-radius:17px}.months{gap:1px}.months button b{font-size:10px}.months button{font-size:12px}.months i{width:70%}.row{font-size:14px;gap:6px}.row b{font-size:13px}.topic b{min-width:7.6em}.split .row span{min-width:6em}td,th{font-size:13px;padding:11px 9px}.insight{font-size:15px}.scale small{font-size:12px}.evidence{font-size:14px}.sectiontitle h3{font-size:18px}}
+@media(max-width:390px){.months button b{font-size:9px}.months button{font-size:11px}.facts b{font-size:30px}.year{font-size:14px}.readout b{font-size:15px}.brand{font-size:14px}.switch button{width:32px;height:32px}.readout small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,.save,.switch,footer a,.clock figcaption{display:none}section{padding-top:30px;break-inside:avoid}.intro{grid-template-columns:1fr 1fr}h1{font-size:42px}.shell{padding:0}.tables{overflow:visible}.two,.split{grid-template-columns:1fr 1fr}.facts{grid-template-columns:repeat(4,1fr)}}
+#daysTitle span{display:inline-block}.daytopics{margin-top:9px;line-height:1.65;font-size:15px;color:var(--muted)}
+@media screen and (max-width:600px){
+  #clients,#changeTable{display:block;white-space:normal}
+  #clients thead,#changeTable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #clients tbody,#changeTable tbody{display:block}
+  #clients tr,#changeTable tr{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;border-bottom:1px solid #dce3f0;padding:12px 0;row-gap:8px}
+  #clients tr:first-child,#changeTable tr:first-child{padding-top:0}
+  #clients td,#changeTable td{border:0;padding:0;text-align:left;font-weight:600;font-size:14px}
+  #clients td:first-child,#changeTable td:first-child{grid-column:1/-1;font-size:16px;color:var(--blue)}
+  #clients td:before,#changeTable td:before{content:attr(data-label);display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  #clients td:first-child:before,#changeTable td:first-child:before{display:none}
+  #clients td:nth-child(n+5){font-size:12px;white-space:nowrap}
+  #clients td:nth-child(6){grid-column:span 2}
+  #changeTable td:nth-child(6){grid-column:span 2}
+  #auditRows td{white-space:normal;overflow-wrap:anywhere}
+  .daytopics{font-size:14px}
+}
+</style>
+</head>
+<body id="top">
+<div class="badge" id="demo" hidden>演示版使用虚构记录，与任何人的真实会话无关。</div>
+<header><a href="#top" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#304bd5"/><path d="M9 12l8 8-8 8M21 28h10" stroke="#fff" stroke-width="3.5" fill="none"/><circle cx="28" cy="12" r="3.8" fill="#ff9b65"/></svg>__YEAR__ · AI 编程年报</a>
+<nav><a href="#calendar">日历</a><a href="#changes">提问变化</a><a href="#source">数据来源</a><button id="save" class="save"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>保存年报卡片</button></nav></header>
+<main>
+<div class="empty" id="empty" hidden><h1>这一年暂时没有可统计的提问</h1><p>检查年份、时区、会话目录和压缩支持，或用 <code>--import</code> 指定导出文件。</p></div>
+<div id="story">
+<div class="intro">
+<div class="intro-copy"><div class="year"><i></i><span id="range"></span></div><h1 id="headline"></h1><p id="intro"></p>
+<div class="readout"><div id="during" aria-live="polite"></div><div class="switch"><button id="prev" aria-label="前一小时">‹</button><button id="next" aria-label="后一小时">›</button></div></div></div>
+<figure class="clock"><svg id="dial" viewBox="0 0 560 560" aria-label="各小时提问次数，选择时段查看主题"></svg><figcaption>选择钟面上的小时，看看那时在问什么</figcaption></figure>
+</div>
+<div class="facts" id="facts"></div>
+<section id="calendar"><h2 id="daysTitle">一年中的高峰与日常</h2><p class="lead" id="dayNote"></p>
+<div class="shell">
+<div class="flex scale"><h3>每月提问</h3><small>可选有记录的月份，柱高按平方根缩放</small></div>
+<div class="months" id="months"></div>
+<div class="two">
+<div><h3 id="monthTitle"></h3><div class="calendar" id="grid"></div><div class="legend" id="key"></div><p class="evidence" id="monthText"></p></div>
+<div><h3 id="dateTitle"></h3><small id="dateInfo"></small><p class="daytopics" id="dayTopics"></p><div class="daychart" id="daychart"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23 时</span></div><div id="hourNote" aria-live="polite"></div><small>选择柱条查看该小时的提问类型。</small></div>
+</div></div><p class="insight" id="chain"></p></section>
+<section id="changes"><h2>你的提问，怎样变了？</h2><p class="lead" id="evolution"></p>
+<div class="shell"><div class="tables"><table id="changeTable"><thead><tr><th>月份</th><th>提问</th><th>长度中位数</th><th>提到约束</th><th>提到验证</th><th>常见意图</th></tr></thead><tbody id="changeRows"></tbody></table></div>
+<p class="evidence">长度按清理后的字符数计算。两列百分比均以当月提问为分母，同一句可同时命中约束和验证。</p></div></section>
+<section id="patterns"><h2>反复聊起的事</h2><p class="lead" id="themes"></p>
+<div class="shell split"><div><div class="sectiontitle"><h3>想让 AI 做什么</h3><select id="scope" aria-label="按月份查看提问意图"></select></div><div class="barrows" id="intent"></div><p class="evidence" id="intentNote"></p></div>
+<div><h3>哪些主题贯穿了几个月</h3><div class="barrows" id="topic"></div><p class="evidence">按覆盖月份、命中次数排序。主题来自固定词表，一次提问可以涉及多个主题。</p></div></div></section>
+</div>
+<section id="source"><h2>这些数字从哪里来？</h2><p class="lead" id="sourcesText"></p>
+<div class="shell"><div class="tables"><table id="clients"><thead><tr><th>来源</th><th>提问</th><th>会话</th><th>活跃日</th><th>首次记录</th><th>最近记录</th></tr></thead><tbody id="clientRows"></tbody></table></div>
+<details open><summary>统计范围与未计入的记录</summary><p id="audit"></p><p id="explain"></p></details>
+<details><summary>提问和时间如何计算</summary><ul><li>每条有时间的用户文字消息算一次，包含简短回复。会话按来源和会话编号区分。多来源同时使用的同一天只计一个活跃日。</li><li>同一会话优先按消息 ID 去重，无 ID 时用毫秒时间和文本。不同会话同毫秒同文本也去重，跨来源限 16 字及以上。不同时间戳的迁移副本仍可能重复。</li><li>过滤已识别的子任务、工具返回、自动模板和迁移时刻。没有显式标记的自动消息可能混入。只反映可读记录，空白日期不代表没有使用。</li><li>按固定顺序匹配中英文意图词，每条只取首个命中。约束指“必须、只读、不要”等，验证指“检查、测试、验收”等。分类是近似值，提到测试不代表已运行测试。</li><li>去掉围栏代码、链接和部分日志后，只取前 2,000 字符。时间分布以消息时间为准，无法推断工作时长、效率或完成情况。</li></ul></details>
+<details><summary>查看逐来源处理记录</summary><div class="tables"><table><thead><tr><th>采集来源</th><th>计数项</th><th>数量</th></tr></thead><tbody id="auditRows"></tbody></table></div></details></div></section>
+</main>
+<footer class="flex"><span>仅含汇总数据。转发前请检查日期与使用习惯。</span><a href="#top">回到顶部 ↑</a></footer>
+<noscript>请用支持 JavaScript 的浏览器打开本地文件。此页面无需联网。</noscript>
+<script type="application/json" id="data">__YEARBOOK_DATA__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), D=JSON.parse($('data').textContent),S=D.summary,Y=D.run.year
+const set=(id,t)=>$(id).textContent=t, html=(id,t)=>$(id).innerHTML=t
+const fmt=n=>n.toLocaleString('zh-CN'),pad=n=>String(n).padStart(2,'0'),hm=h=>pad(h)+':00',md=s=>Number(s.slice(5,7))+' 月 '+Number(s.slice(8))+' 日',mo=s=>Number(s.slice(5,7))+' 月',pct=(n,t)=>t?(n*100/t).toFixed(1)+'%':'—'
+const rank=rows=>[...rows].sort((a,b)=>b.n-a.n)
+function group(rows,k=2,v=3){const m=new Map; for(const r of rows)m.set(r[k],(m.get(r[k])||0)+r[v]);return rank([...m].map(([key,n])=>({key,n})))}
+const known=rows=>group(rows).filter(a=>a.key!=='未分类'),hours=Array.from({length:24},(_,i)=>i),hist=rows=>{const a=hours.map(()=>0);for(const x of rows)a[x[1]]+=x[3];return a}
+const peak=a=>a.indexOf(Math.max(...a)),H=hist(D.activity),P=peak(H),zone=D.run.zone==='local'?'生成时的本机时区':D.run.zone
+const clockName=h=>(h<5?'凌晨':h<9?'早上':h<12?'上午':h<14?'中午':h<18?'下午':'晚上')+(h>12?h-12:h)+'点'
+const tr=r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+const sum=key=>D.audit.filter(a=>a.reason===key).reduce((n,a)=>n+a.n,0)
+$('demo').hidden=!D.run.sample
+if(S.n){start()}else{
+ $('story').hidden=true;$('empty').hidden=false;$('save').hidden=true
+ document.querySelectorAll('nav a').forEach(a=>a.hidden=true)
+}
+function start(){
+ set('range',md(S.first_day)+' 至 '+md(S.last_day)+' 的记录')
+ html('headline',S.n<20?'这一年，<br>留下了这些提问。':clockName(P)+'，<br>你提问最多。')
+ let top=known(D.activity)[0]
+ html('intro','在有记录的 <strong>'+S.days+' 天</strong>里，你和 <strong>'+S.sources+' 个 AI 客户端</strong>有过对话。'+(S.n>=20?'其中 <strong>'+fmt(H[P])+' 次</strong>提问落在 '+hm(P)+' 至 '+(P===23?'24:00':hm(P+1))+'。':'目前样本较少，先从时间分布看起。'))
+ html('facts',[[S.n,'次','提问'],[S.sessions,'个','会话'],[S.days,'天','有提问的日子'],[D.streak[0].days,'天','最长连续记录']].map(([n,u,k])=>'<div><span>'+k+'</span><b>'+fmt(n)+'<em>'+u+'</em></b></div>').join(''))
+ drawClock()
+ const busy=rank(D.daily)[0],st=D.streak[0],chain=D.chain[0]
+ html('daysTitle','<span>'+md(busy.day)+'，</span><span>留下 '+fmt(busy.n)+' 次提问</span>')
+ set('dayNote','这是记录中提问最多的一天，分布在 '+busy.sessions+' 个会话里。'+(st.days>1?'从 '+md(st.start_day)+' 到 '+md(st.end_day)+'，连续 '+st.days+' 天都有提问。':''))
+ html('chain',chain.n>1?'最长的一段连续提问始于 <strong>'+md(chain.start_day)+'</strong>。在 '+chain.source+' 的同一个会话里，'+fmt(chain.n)+' 条消息前后相隔 '+chain.minutes+' 分钟。<small>相邻两次提问间隔在 20 分钟以内就算同一段。这里只计算首尾时间差。</small>':'目前还没有相邻提问间隔不超过 20 分钟的会话。')
+ drawMonths(busy.day.slice(0,7))
+ const valid=D.change.filter(r=>r.n>=20&&r.days>=3),a=valid[0],b=valid[valid.length-1]
+ let evo='尚无两个各有至少 20 条提问、3 个活跃日的月份，先看每月的实际记录。'
+ if(valid.length>1){
+  const aa=known(D.activity.filter(r=>r[0].startsWith(a.month)))[0],bb=known(D.activity.filter(r=>r[0].startsWith(b.month)))[0]
+  evo=mo(a.month)+' 和 '+mo(b.month)+'，提问长度的中位数分别为 '+a.median_chars+' 和 '+b.median_chars+' 个字符。'
+  evo+=aa&&bb&&aa.key!==bb.key?'这两个月，最常识别到的意图分别是“'+aa.key+'”和“'+bb.key+'”。':'提到验证的比例分别为 '+pct(a.checks,a.n)+' 和 '+pct(b.checks,b.n)+'。'
+  evo+='这里只比较首尾两个样本较充足的月份。'
+ }
+ set('evolution',evo)
+ html('changeRows',D.change.map(r=>tr([mo(r.month),fmt(r.n),r.median_chars+' 字',pct(r.limits,r.n),pct(r.checks,r.n),known(D.activity.filter(v=>v[0].startsWith(r.month)))[0]?.key||'—'])).join(''))
+ set('themes',(top?'已识别的意图里，“'+top.key+'”出现最多，共 '+fmt(top.n)+' 次。':'还没有识别出明确的提问意图。')+'共有 '+fmt(S.unknown_n)+' 次提问未分类，占 '+pct(S.unknown_n,S.n)+'。')
+ html('scope','<option value="">全年</option>'+D.change.map(r=>'<option value="'+r.month+'">'+mo(r.month)+'</option>').join(''))
+ $('scope').onchange=drawIntents;drawIntents()
+ const tt=D.topics.slice(0,8),mx=Math.max(1,...tt.map(r=>r.n))
+ html('topic',tt.map(t=>bar(t.topic,t.n/mx,t.months+' 个月 · '+fmt(t.n)+' 次','topic')).join('')||'<small>没有命中预设主题词。</small>')
+ $('save').onclick=card
+}
+function drawClock(){
+ const rmax=Math.max(...H),a=Math.PI/12,pos=(r,t)=>[280+r*Math.sin(t),280-r*Math.cos(t)],path=(i,r,R)=>{
+ const t=a*i,lo=t-a*.448,hi=t+a*.448
+ return 'M'+pos(r,lo)+' L'+pos(R,lo)+' A'+R+','+R+' 0 0 1 '+pos(R,hi)+' L'+pos(r,hi)+' A'+r+','+r+' 0 0 0 '+pos(r,lo)+' Z'
+ }
+ let s='<circle cx="280" cy="280" r="236" fill="#e8eefb"/>'
+ for(const r of [101,146,191,236])s+='<circle cx="280" cy="280" r="'+r+'" fill="none" stroke="#b8c7e9" stroke-dasharray="2 5"/>'
+ for(let i=0;i<120;i++){
+ const p=pos(240,a*i/5),q=pos(i%5===0?248:243,a*i/5)
+ s+='<path d="M'+p+'L'+q+'" stroke="'+(i%5===0?'#475e91':'#9eb0d4')+'" stroke-width="1.3"/>'
+ }
+ for(const i of hours){
+ const [x,y]=pos(262,a*i),R=101+135*H[i]/rmax
+ s+='<g class="sector" data-h="'+i+'" role="button" tabindex="0" aria-label="'+hm(i)+'，'+H[i]+' 次"><path d="'+path(i,98,272)+'" fill="transparent"/><path class="bar" fill="'+(i>=6&&i<18?'#627fea':'#304bd5')+'" d="'+path(i,101,R)+'"/><text class="tick" x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+pad(i)+'</text></g>'
+ }
+ s+='<circle cx="280" cy="280" r="94" fill="#fff"/><g text-anchor="middle"><text x="280" y="244" font-size="15" id="clockLabel"></text><text x="280" y="295" class="big" id="clockTime"></text><text x="280" y="327" font-size="18" id="clockTotal"></text></g>'
+ html('dial',s)
+ let chosen=P
+ function select(h){
+  chosen=(h+24)%24
+  document.querySelectorAll('.sector').forEach(g=>{const active=+g.dataset.h===chosen;g.classList.toggle('active',active);g.setAttribute('aria-pressed',String(active))})
+  set('clockLabel',H[chosen]===rmax?'提问高峰':'小时分布');set('clockTime',hm(chosen));set('clockTotal',fmt(H[chosen])+' 次')
+  const list=known(D.activity.filter(x=>x[1]===chosen)).slice(0,2)
+  html('during','<div><b>'+hm(chosen)+' – '+(chosen===23?'24:00':hm(chosen+1))+' 的常见提问</b><small>'+(list.map(r=>r.key+' '+r.n+' 次').join('　')||(H[chosen]?'该时段的提问未分类':'没有提问记录'))+'</small></div>')
+ }
+ document.querySelectorAll('.sector').forEach(g=>{
+  g.onclick=()=>select(+g.dataset.h)
+  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}}
+ })
+ $('prev').onclick=()=>select(chosen-1);$('next').onclick=()=>select(chosen+1);select(P)
+}
+function drawMonths(chosen){
+ const colors=['#f1f5fc','#dfe8ff','#bacbff','#819df6','#4862d8','#233db6']
+ const m=Array.from({length:12},(_,i)=>Y+'-'+pad(i+1)),get=k=>D.change.find(x=>x.month===k)
+ const max=Math.max(...D.change.map(x=>x.n)),dailyMax=rank(D.daily)[0].n
+ html('months',m.map((k,i)=>{const n=get(k)?.n||0;return '<button data-m="'+k+'" '+(!n?'disabled':'')+' aria-label="'+(i+1)+'月，'+n+' 次"><b>'+(n?fmt(n):'—')+'</b><i style="height:'+(n?Math.max(4,112*Math.sqrt(n/max)):2)+'px"></i>'+(i+1)+'月</button>'}).join(''))
+ html('key','少 '+colors.map(c=>'<i style="background:'+c+'"></i>').join('')+' 多　浅灰为无记录')
+ function month(k){
+  const r=get(k),date=new Date(Date.UTC(Y,Number(k.slice(5)),0)),days=date.getUTCDate(),offset=(new Date(k+'-01T00:00:00Z').getUTCDay()+6)%7
+  for(const b of $('months').children)b.setAttribute('aria-pressed',String(b.dataset.m===k))
+  set('monthTitle',mo(k)+' · '+r.days+' 天有记录')
+  let s=[...'一二三四五六日'].map(n=>'<b>'+n+'</b>').join('')+'<div></div>'.repeat(offset)
+  const ds=D.daily.filter(x=>x.day.startsWith(k))
+  for(let d=1;d<=days;d++){
+   const key=k+'-'+pad(d),n=ds.find(x=>x.day===key)?.n||0,t=Math.ceil(Math.sqrt(n/dailyMax)*5)
+   s+='<button data-day="'+key+'" aria-label="'+md(key)+'，'+n+' 次" title="'+n+' 次" '+(n?'':'disabled')+' style="background:'+colors[t]+';color:'+(t>=4?'white':n?'#162649':'#7788a4')+'">'+d+'</button>'
+  }
+  html('grid',s)
+  const clients=group(D.timeline.filter(v=>v.month===k),'source','n')
+  set('monthText','当月共 '+fmt(r.n)+' 次，'+clients.slice(0,3).map(x=>x.key+' '+fmt(x.n)+' 次').join('，')+(clients.length>3?' 等。':'。'))
+  for(const b of $('grid').querySelectorAll('button:enabled'))b.onclick=()=>day(b.dataset.day)
+  day(rank(ds)[0].day)
+ }
+ function day(key){
+  for(const b of $('grid').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.day===key))
+  const ds=D.daily.find(d=>d.day===key),raw=D.activity.filter(d=>d[0]===key),a=hist(raw),max=Math.max(...a)
+  set('dateTitle',md(key)+' 的提问');set('dateInfo',fmt(ds.n)+' 次提问，分布在 '+ds.sessions+' 个会话中')
+  const tt=D.byday.filter(x=>x.day===key).slice(0,3),cc=D.tools.filter(x=>x.day===key)
+  set('dayTopics','当天常用 '+cc.slice(0,2).map(x=>x.source+'（'+fmt(x.n)+' 次）').join('、')+'。'+(tt.length?'常提到'+tt.map(x=>'“'+x.topic+'”').join('、')+'。':''))
+  html('daychart',hours.map(h=>'<button data-h="'+h+'" title="'+hm(h)+' · '+a[h]+' 次" aria-label="'+hm(h)+'，'+a[h]+' 次" '+(a[h]?'':'disabled')+'><i style="height:'+(a[h]?Math.max(3,100*a[h]/max):0)+'%"></i></button>').join(''))
+  function hour(h){
+   for(const b of $('daychart').children)b.setAttribute('aria-pressed',String(+b.dataset.h===h))
+   html('hourNote','<b>'+hm(h)+' 起的 1 小时内，共 '+fmt(a[h])+' 次</b><div class="pills">'+group(raw.filter(r=>r[1]===h)).map(v=>'<span>'+v.key+' '+v.n+'</span>').join('')+'</div>')
+  }
+  for(const b of $('daychart').children)b.onclick=()=>hour(+b.dataset.h)
+  hour(peak(a))
+ }
+ for(const b of $('months').children)b.onclick=()=>month(b.dataset.m)
+ month(chosen)
+}
+function bar(name,k,value,cls=''){return '<div class="row '+cls+'"><span>'+name+'</span><i><u style="width:'+Math.max(.8,k*100)+'%"></u></i><b>'+value+'</b></div>'}
+function drawIntents(){
+ const key=$('scope').value,list=group(D.activity.filter(x=>x[0].startsWith(key))),max=list[0].n
+ html('intent',list.map(x=>bar(x.key,x.n/max,fmt(x.n)+' 次',x.key==='未分类'?'grey':'')).join(''))
+ const n=list.reduce((a,r)=>a+r.n,0),uk=list.find(x=>x.key==='未分类')?.n||0
+ set('intentNote','共 '+fmt(n)+' 次，关键词规则可识别 '+pct(n-uk,n)+'。每次提问只归入一种意图。')
+}
+const note={found_files:'发现文件',compressed_files:'其中压缩文件',child_files:'子任务文件',batch_files:'批处理与自动任务文件',migration_time:'导入时间不可靠',duplicates:'重复消息',kept:'计入提问',bad_json:'格式异常',internal:'内部上下文或工具记录',wrapper_or_empty:'模板或无可用文字',invalid_time:'缺少有效时间',missing_zstd:'无法读取压缩文件',outside_year:'在目标年之外',missing_ts:'缺少时间',missing_session:'缺少会话编号',nontext_or_tool:'工具或非文字消息',malformed:'格式异常',inherited:'分支继承记录',system:'系统事件',tool:'工具事件'}
+const problems=D.audit.filter(x=>/error_|malformed|invalid|unreadable|bad_json|missing_zstd|unknown_schema|zip_limit|file_limit|unsupported_format/.test(x.reason)).reduce((n,x)=>n+x.n,0)
+set('sourcesText',(D.run.sample?'合成样本。':'按 '+zone+' 统计，生成于 '+D.run.built_on+'。')+(S.n?'记录覆盖 '+S.months+' 个月，'+S.sources+' 个来源。':'')+'只统计能够读到的文字记录。')
+$('clients').hidden=!S.n
+html('clientRows',D.clients.map(r=>tr([r.source,fmt(r.n),fmt(r.sessions),r.days,r.first_day,r.last_day])).join(''))
+set('audit',(D.run.sample?'演示数据由程序生成。':'共发现 '+fmt(sum('found_files'))+' 个输入文件，其中 '+fmt(sum('compressed_files'))+' 个经过压缩。跳过 '+fmt(sum('child_files'))+' 个子任务文件、'+fmt(sum('batch_files'))+' 个批处理或自动任务文件。')+'合并 '+fmt(sum('duplicates'))+' 条重复消息。'+(sum('migration_time')?'另有 '+fmt(sum('migration_time'))+' 条迁移消息只有不可靠的导入时间，未计入。':'')+(problems?'有 '+fmt(problems)+' 项读取或格式异常，详见下表。':''))
+set('explain','会话原文、账号和文件路径未写入此页。日期、小时和主题仍能反映个人习惯，分享时可使用只含汇总数字的年报卡片。')
+html('auditRows',D.audit.map(r=>tr([r.adapter,note[r.reason]||r.reason,fmt(r.n)])).join(''))
+for(const table of document.querySelectorAll('table')){
+ const labels=[...table.querySelectorAll('th')].map(el=>el.textContent)
+ for(const row of table.querySelectorAll('tbody tr'))[...row.children].forEach((td,i)=>td.dataset.label=labels[i])
+}
+function card(){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350
+ const x=c.getContext('2d'),ink='#152443',blue='#304bd5'
+ function label(t,s,a,b,color=ink,w=600){x.fillStyle=color;x.font=w+' '+s+'px "Avenir Next","PingFang SC","Microsoft YaHei",sans-serif';x.fillText(t,a,b)}
+ x.fillStyle='#f1f5fc';x.fillRect(0,0,1080,1350)
+ label(Y+'    /    AI 编程年报'+(D.run.sample?'    ·    演示':''),38,82,104,blue)
+ label('我在 '+S.days+' 天里，',76,76,238);label('向 AI 提问 '+fmt(S.n)+' 次。',76,76,348)
+ x.save();x.translate(540,743)
+ for(const h of hours){
+  x.rotate(Math.PI*h/12);x.fillStyle=h===P?'#e9542f':h<6||h>=18?blue:'#7189eb'
+  const r=150+176*H[h]/H[P];x.beginPath();x.arc(0,0,r,-1.685,-1.456);x.arc(0,0,150,-1.456,-1.685,true);x.fill();x.rotate(-Math.PI*h/12)
+ }
+ x.textAlign='center';label(hm(P),62,0,3);label('提问高峰',32,0,60);x.restore()
+ label(S.sessions+' 个会话',42,78,1170);label(S.sources+' 个来源',42,460,1170);label('连续 '+D.streak[0].days+' 天',42,756,1170)
+ label('基于可读取的 '+S.months+' 个月的文字记录',29,80,1270,'#516481',500)
+ const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='AI-Yearbook-'+Y+'.png';a.click()
+}
+</script></body></html>

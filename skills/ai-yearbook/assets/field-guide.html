@@ -1,0 +1,49 @@
+<style>
+body{background:#fff1bd;color:#1a3c41;border-radius:22px;padding:15px;box-shadow:inset 0 -6px #cfa55b}
+header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:750;padding:2px 5px 10px}
+#forest{background:#174e49;border-radius:16px;height:155px;position:relative;overflow:hidden;isolation:isolate}
+#twig{width:100%;height:100%}
+#person{transition:transform .48s cubic-bezier(.17,.88,.26,1.2);transform-origin:center;transform:translate(0,63px)}
+#forest[data-step="1"] #person{transform:translate(0,-18px)}
+#forest[data-step="2"] #person{transform:translate(0,-28px)}
+#name{position:absolute;bottom:9px;right:14px;padding:3px 9px;background:#ffdc78;color:#19253b;border-radius:6px;font-weight:700;font-size:13px;transform:rotate(-4deg)}
+#tape{display:flex;align-items:center;height:40px;gap:3px;padding:0 9px}
+#tape i{display:block;background:#146555;flex:1;border-radius:6px}
+#tape i.hot{background:#e65e21}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#q{font-size:17px;font-weight:720;line-height:1.32}
+#time{min-height:20px;font-size:12px;margin-bottom:3px}
+button{padding:12px 14px;color:#fffce2;background:#154f45;border:none;font-weight:650;box-shadow:0 4px #082c26;border-radius:11px;flex-shrink:0}
+</style>
+<header>林间录音室<span>虚构示例 · 无声分镜</span></header>
+<div id="forest"><svg id="twig" viewBox="0 0 330 155" aria-hidden="true">
+<circle cx="246" cy="52" r="39" fill="#fece73"/>
+<path fill="#236e5f" d="M0 88Q78 40 181 88T330 65V155H0Z"/>
+<path fill="#0c4039" d="M0 126Q53 47 173 117T330 88V155H0Z"/>
+<path d="M-3 96Q110 145 235 90" stroke="#f1b877" stroke-width="9" fill="none"/>
+<path d="M42 112L20 69" stroke="#f1b877" stroke-width="5"/>
+<g fill="#8ecd85"><ellipse cx="20" cy="78" rx="14" ry="7" transform="rotate(31 20 78)"/><ellipse cx="39" cy="78" rx="7" ry="18" transform="rotate(25 39 78)"/></g>
+<g transform="translate(69 47)"><path fill="#faeab5" d="M-14 50L3 27Q1 4 22 4Q40 4 40 27Q38 62 6 48L-14 56Z"/><path d="M38 21l13 5-13 6" fill="#ed772e"/><circle cx="30" cy="19" r="3.4" fill="#122d38"/><ellipse cx="14" cy="35" rx="17" ry="10" fill="#de7641" transform="rotate(-32 14 35)"/><path d="M19 47v12m9-14v15" stroke="#efb168" stroke-width="3"/></g>
+<g id="person">
+<path fill="#e58749" d="M119 202q14-80 43-80t45 80"/>
+<rect x="138" y="85" width="53" height="57" rx="25" fill="#fcd3a5"/>
+<path fill="#193134" d="M131 110q-5-44 30-42 39-2 33 42l-15-11-2-10q-19 16-46 21"/>
+<path d="M132 108q2-44 30-44t33 44" fill="none" stroke="#ffb44e" stroke-width="5"/>
+<rect x="127" y="99" width="13" height="27" rx="6" fill="#f87737"/><rect x="188" y="99" width="13" height="27" rx="6" fill="#f87737"/>
+<path d="M151 109v4m22-4v4" stroke="#241c31" stroke-linecap="round" stroke-width="5"/><circle cx="162" cy="124" r="5" fill="#301c32"/>
+</g></svg><span id="name"></span></div>
+<div id="tape" aria-hidden="true"></div><footer><div><div id="time"></div><div id="q" aria-live="polite"></div></div><button id="edit"></button></footer>
+<script>
+const read=s=>document.getElementById(s);
+let n=0;
+const bars=Array.from({length:44},(_,i)=>{const e=document.createElement('i');read('tape').append(e);return e});
+function render(){
+ const line=cuts[n];read('q').textContent='“'+line.quote+'”';
+ read('time').textContent=line.stamp+' · '+line.source;
+ read('forest').dataset.step=n;
+ read('name').textContent=['只留鸟鸣？','听见了咳嗽','新词条 · 人类'][n];
+ read('edit').textContent=['撤回删除','收录新物种','重新剪辑'][n];
+ bars.forEach((b,i)=>{const hit=i>19&&i<30;b.classList.toggle('hot',n&&hit);b.style.height=((!n&&hit)?2:4+(hit?25:13)*Math.abs(Math.cos(i*1.9)))+'px'});
+}
+read('edit').onclick=()=>{n=(n+1)%3;render()};render();
+</script>

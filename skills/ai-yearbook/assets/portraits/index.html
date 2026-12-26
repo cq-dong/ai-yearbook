@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>电脑猫的 18 个分身 · AI 年度画像图鉴</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--navy:#151635;--cream:#fff9e9;--base:#3445cf;--accent:#ffdc63;--font:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{margin:0;background:#fff9ec;color:var(--navy);font:16px/1.5 var(--font)}
+button,a{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit;text-decoration:none}
+button{background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #fb7541;outline-offset:3px}
+header,.row,.nav,header strong,.brand,.save,.switch,.card{display:flex;align-items:center}
+header,.row,.nav,.switch{justify-content:space-between}
+header{height:76px;margin:0 auto;max-width:1540px;padding:0 5vw;font-weight:730;letter-spacing:.03em}
+.brand{gap:12px;font-weight:850;font-size:17px}
+.brand i{display:grid;place-items:center;background:#ff783c;border-radius:10px;box-shadow:0 4px #b93c10;color:white;font:900 25px/1 system-ui;width:37px;height:33px;transform:rotate(-6deg)}
+header small{color:#433caf;font:700 13px ui-monospace,monospace}
+main{max-width:1540px;margin:auto;padding:9px 5vw 5vh;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(34px,5.55vw,90px)}
+.display{height:calc(100svh - 116px);min-height:560px;max-height:965px;position:sticky;top:25px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:center;background:var(--base);color:var(--cream);overflow:hidden;border-radius:34px;isolation:isolate;box-shadow:0 13px 30px #281b4e1a;transition:background-color .35s}
+.display:before,.pic:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(140deg,transparent,#1e143538),repeating-linear-gradient(90deg,#ffffff19 0 1px,transparent 1px 39px),repeating-linear-gradient(0deg,#ffffff19 0 1px,transparent 1px 39px)}
+.display .row{padding:5% 6% 0;font-weight:650;font-size:14px}
+small,.index,.count{font-family:ui-monospace,"SF Mono",monospace}
+.index{font-size:14px;font-weight:750;letter-spacing:.06em}
+.big{position:relative;flex:1;margin:0 auto;width:100%;min-height:0;display:grid;place-items:center;touch-action:pan-y}
+.ring{position:absolute;width:95%;height:44%;border:2px solid #fff9e9aa;border-radius:50%;rotate:-21deg;z-index:-1}
+.big img{position:absolute;height:93%;width:84%;object-fit:contain;filter:drop-shadow(2px 13px 7px #1a154735);user-select:none}
+.big i{position:absolute;color:var(--accent);font:700 clamp(36px,4vw,69px) system-ui;left:7%;top:10%;z-index:-1}
+.big i+ i{left:auto;right:8%;top:66%;font-size:38px}
+.caption{padding:0 22px}
+h1,h2,p{margin:0}
+h2{font-size:clamp(34px,min(4vw,6vh),70px);line-height:1.22;letter-spacing:-.035em}
+#saying{font-size:clamp(15px,1.5vw,23px);font-weight:570;margin:9px 0 6px;color:var(--accent)}
+#signal{font-weight:500;font-size:clamp(12px,1.05vw,17px);opacity:.93}
+.switch{margin:4.5% 6% 6%;gap:8px}
+.switch button,.save{height:48px;border-radius:14px;justify-content:center;gap:8px;font-size:16px;font-weight:730}
+.switch button{width:50px;border:1px solid #fff9e9aa;font-size:26px}
+.save{background:var(--cream);color:var(--navy);min-width:164px;padding:0 19px;box-shadow:0 5px #100d3438}
+.save svg{width:20px;height:20px}
+aside{padding:13px 0}
+.kicker{font-size:13px;font-weight:800;color:#5451b8;letter-spacing:.05em}
+h1{font-size:clamp(31px,3.4vw,53px);line-height:1.25;font-weight:850;letter-spacing:-.05em;margin:8px 0 10px}
+h1 b{color:#373fb8}
+aside p{color:#514f66;max-width:470px;font-size:clamp(14px,1.16vw,17px);line-height:1.68}
+.nav{margin:25px 0 10px;font-size:15px;font-weight:750}
+.nav small{font-size:12px;color:#585675}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 13px}
+.card{flex-direction:column;align-items:center;gap:7px;font-size:clamp(13px,1.2vw,18px);font-weight:750;min-width:0}
+.pic{width:100%;display:grid;place-items:center;aspect-ratio:1.17;border-radius:18px;position:relative;background:var(--tone);isolation:isolate;overflow:hidden}
+.pic img{width:87%;height:92%;object-fit:contain;position:absolute;transition:transform .24s;filter:drop-shadow(0px 3px 3px #20193755)}
+.pic:before{opacity:.7}
+.card[aria-pressed=true] .pic{outline:3px solid var(--tone);outline-offset:3px}
+.card[aria-pressed=true] .pic:after{content:'✓';display:grid;place-items:center;position:absolute;bottom:6px;right:6px;background:var(--cream);width:23px;height:23px;border-radius:50%;font-weight:900;color:var(--tone)}
+.card[aria-pressed=true]{color:var(--tone)}
+.card:hover img{transform:rotate(-6deg) scale(1.07)}
+footer{padding:23px 0;font-size:13px;color:#62617b}
+@media(max-width:900px) and (min-width:701px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.display{min-height:480px;height:75svh}.save{min-width:0;padding:0 13px;font-size:14px}}
+@media(max-width:700px){
+ header{height:58px}.brand{font-size:14px;gap:9px}.brand i{font-size:21px;width:30px;height:27px;border-radius:8px}header small{font-size:11px}
+ main{display:block;padding:2px 4.8vw 5vh}.display{position:relative;top:0;height:clamp(390px,64svh,560px);min-height:0;border-radius:22px}
+ .display .row,.index{font-size:12px}
+ .caption{padding:0 9px}h2{font-size:32px}#saying{margin:4px 0;font-size:16px}#signal{font-size:12px}
+ .switch{margin:4% 5% 5%}.switch button,.save{height:40px;border-radius:12px}.switch button{width:42px}.save{min-width:145px;font-size:14px}
+ aside{padding:22px 0}.kicker{display:none}h1{font-size:29px;margin:0 0 6px}aside p{font-size:14px}#tiles{gap:12px 10px}.nav{margin:19px 0 12px}
+ .pic{border-radius:12px;aspect-ratio:1.02}.card{font-size:13px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><span class="brand"><i>↵</i> 我和 AI 的这一年</span><small>AI YEARBOOK　/　09</small></header>
+<main>
+<section class="display" aria-live="polite">
+<div class="row"><span>年度 AI 画像</span><span class="index"></span></div>
+<div class="big"><span class="ring"></span><i>✦</i><i>✦</i><img id="large" alt="" draggable="false"></div>
+<div class="caption"><h2></h2><p id="saying"></p><p id="signal"></p></div>
+<div class="switch"><button id="back" aria-label="上一张">←</button><a class="save"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 19 5m-9 0h9v9M6 5H4v15h15v-2"/></svg>打开透明原图</a><button id="next" aria-label="下一张">→</button></div>
+</section>
+<aside><div class="kicker">AI YEARBOOK　/　随包插画</div><h1>电脑猫的 <b>18</b> 个分身</h1>
+<p>翻翻这本图鉴，看看哪一面最像你。制作年报时，Skill 会按你的记录挑选最多 8 张，每张都有自己的入选理由。</p>
+<div class="nav"><span>全部画像</span><small>WEBP　/　透明背景</small></div>
+<div id="tiles"></div>
+<footer>图鉴展示全部备选插画，不含个人会话。解压 Skill 后可以离线打开，无需生图服务。</footer>
+</aside>
+</main>
+<script>
+const catalog=[["review", "首席试用员", "#3445cf", "#ffdc63", "验收清单", "再替下一位用它的人试一次。", "多天的输入中出现过核验类表达", "review.webp"], ["scope", "问题观测员", "#125b87", "#ffcf64", "望远镜", "一个好问题，还能看见下一个。", "多天的输入中出现过疑问表达", "scope.webp"], ["repair", "故障修理师", "#03645d", "#ffdf72", "扳手", "把报错拆开，往里看一眼。", "多天的输入中出现过排查或修复", "repair.webp"], ["paint", "界面调色师", "#ae3867", "#fff07b", "调色盘", "差一点点，也值得再调一遍。", "多天的输入中出现过视觉或交互", "paint.webp"], ["write", "文字打磨师", "#86443d", "#ffdc79", "铅笔与稿纸", "再换一个说法，像自己一点。", "多天的输入中出现过写作或文档", "write.webp"], ["build", "原型搭建师", "#17659a", "#ceff85", "积木与安全帽", "先把想法拼成能用的样子。", "多天的输入中出现过开发或实现", "build.webp"], ["read", "资料探路人", "#5143a6", "#ffc968", "书与灯泡", "翻过这一页，还有新的线索。", "多天的输入中出现过调研或求解", "read.webp"], ["conduct", "搭子指挥家", "#7237ab", "#9ff5ee", "指挥棒", "换一个搭档，接着这一拍。", "同一天用过多个客户端", "conduct.webp"], ["dawn", "晨间启动员", "#aa481b", "#fff597", "闹钟与咖啡", "晨光和第一批问题一起到。", "消息高峰落在清晨", "dawn.webp"], ["garden", "灵感园丁", "#25664a", "#ffdf69", "花洒与嫩芽", "每天来一点，点子慢慢长大。", "连续至少三天都有消息", "garden.webp"], ["flight", "话题飞行员", "#2556ba", "#fff18f", "纸飞机", "新开一段对话，试飞一个念头。", "记录里有新开启的会话", "flight.webp"], ["pieces", "项目拼图师", "#743c94", "#ffc882", "拼图", "手上忙的事，慢慢拼成一幅图。", "不同工作区里都有反复来访", "pieces.webp"], ["film", "影像导演", "#873163", "#ffe791", "场记板", "再来一条，这次从画面说起。", "多天的输入中出现过视频或配乐", "film.webp"], ["teach", "讲解设计师", "#236859", "#ffdb88", "小黑板", "走慢一步，看看哪里还没讲清。", "多天的输入中出现过教学或讲解", "teach.webp"], ["lab", "实验探索者", "#194e83", "#b3f596", "烧瓶", "换个条件，看看结果还一样吗。", "多天的输入中出现过实验或训练", "lab.webp"], ["chat", "对话接力手", "#b44249", "#ffef87", "对话气泡", "一句接着一句，故事就有了下文。", "不同的日子里重复发过同一条短语", "chat.webp"], ["enter", "灵感发起人", "#3143df", "#ffd051", "回车键", "故事从按下回车的那一刻开始。", "给每一次认真发出的消息", "../enter.webp"], ["rest", "午夜发报员", "#29285e", "#ffcb71", "月亮与睡帽", "天黑以后，想法还在亮着。", "消息高峰落在深夜", "../rest.webp"]], q=s=>document.querySelector(s),big=q('#large'),tiles=q('#tiles'),view=q('.display');
+let active=0,start=0;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const btns=catalog.map(([id,title,base,accent,prop,copy,match,src],index)=>{
+ let b=document.createElement('button');b.className='card';b.style.setProperty('--tone',base);b.setAttribute('aria-label',title)
+ let p=document.createElement('span');p.className='pic';let img=document.createElement('img');img.src=src;img.alt='';p.append(img);b.append(p,document.createTextNode(title));b.onclick=()=>{show(index);if(innerWidth<=700)view.scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'})};
+ tiles.append(b);return b
+});
+function show(index){
+ active=(index+catalog.length)%catalog.length;
+ const [id,title,base,accent,prop,copy,match,src]=catalog[active];
+ view.style.setProperty('--base',base);view.style.setProperty('--accent',accent);
+ big.src=src;big.alt='电脑猫 · '+prop;q('h2').textContent=title;q('#saying').textContent=copy;q('#signal').textContent=match;
+ q('.index').textContent=String(active+1).padStart(2,'0')+' / '+catalog.length;
+ q('.save').href=src;q('.save').target='_blank';q('.save').rel='noopener';
+ btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===active)));
+ if(!reduced)big.animate([{opacity:.35,transform:'translateY(9px) rotate(-5deg)'},{opacity:1,transform:'none'}],{duration:250,easing:'ease-out'});
+}
+q('#next').onclick=()=>show(active+1);q('#back').onclick=()=>show(active-1);
+document.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(active+(e.key==='ArrowRight'?1:-1))}});
+q('.big').onpointerdown=e=>{start=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)};
+q('.big').onpointerup=e=>{if(Math.abs(start-e.clientX)>45)show(active+Math.sign(start-e.clientX))};
+show(0);
+</script></body></html>

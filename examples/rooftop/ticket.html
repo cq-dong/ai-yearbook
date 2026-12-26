@@ -1,0 +1,103 @@
+<style>
+#desk{position:relative;isolation:isolate;width:360px;height:340px;background-color:#f0ab79;background-image:linear-gradient(120deg,#ffe69765,transparent 70%),repeating-linear-gradient(95deg,transparent 0 41px,#812f2714 41px 43px,transparent 43px 75px);overflow:hidden;color:#243945}
+#slip{position:absolute;left:21px;top:29px;width:318px;height:162px;transform:rotate(-4deg);filter:drop-shadow(2px 7px 1px #813e2533);transition:transform .48s ease-out}
+#paper{position:absolute;inset:0 79px 0 0;background:#fff8db;border-radius:9px 0 0 9px;border-right:2px dashed #cb936f}
+#paper:before{content:"";position:absolute;inset:8px;border:1.7px solid #244855;border-radius:4px}
+.film{position:absolute;top:18px;left:20px;display:flex;gap:8px;align-items:center;font:600 14px ui-monospace,monospace;color:#265466}
+.film i{display:block;width:75px;height:10px;background:repeating-linear-gradient(90deg,#244855 0 9px,transparent 9px 14px)}
+#title{position:absolute;top:46px;left:19px;font-weight:900;font-size:25px;letter-spacing:2px;line-height:1.36;font-family:"Kaiti SC","STKaiti",serif;transform:rotate(-3deg)}
+#ticketid{position:absolute;left:19px;bottom:17px;letter-spacing:2px;font-size:14px;font-weight:700}
+#stub{position:absolute;right:0;height:100%;width:79px;background:#b8e3d4;border-radius:0 8px 8px 0;transform-origin:left bottom;transition:transform .54s cubic-bezier(.33,.2,.12,1);text-align:center;padding-top:18px;font-size:15px;font-weight:800;letter-spacing:2px}
+#stub:before,#stub:after{content:"";position:absolute;background:#f4b383;width:16px;height:16px;border-radius:50%;left:-9px;top:-9px}
+#stub:after{top:auto;bottom:-9px}
+#stub b{display:block;width:54px;margin:11px auto 0;border-block:1px solid #285157;padding:7px 0;font-size:16px;letter-spacing:0;line-height:1.25}
+#serial{position:absolute;bottom:13px;left:10px;width:59px;height:18px;background:repeating-linear-gradient(to right,#1a4250 0 2px,transparent 2px 4px,#1a4250 4px 5px,transparent 5px 8px,#1a4250 8px 12px,transparent 12px 14px)}
+#seat{position:absolute;left:132px;top:46px;width:92px;height:92px;transform:rotate(6deg);display:grid;place-items:center;border:2px dashed #bb7e5b;border-radius:50%;color:#864328;font-size:15px;font-weight:bold}
+#chair,#ink,#holes{opacity:0}
+#chair{position:absolute;width:88px;height:88px;inset:0}
+#ink{position:absolute;width:56px;left:99px;top:36px;transform:rotate(16deg)}
+#holes{position:absolute;right:15px;top:99px;width:16px;height:16px;background:#f2ad7b;border-radius:50%;box-shadow:inset 2px 2px 0 #61301944}
+#visitor{position:absolute;bottom:-3px;left:-1px;width:139px;height:136px;transition:transform .42s}
+#desk[data-step="0"] #visitor{transform:translate(-15px,26px) rotate(-7deg)}
+#desk[data-step="0"] #visitor .smile,#desk[data-step="1"] #visitor .smile,#desk:not([data-step="0"]) #blank,#desk[data-step="2"] .eyes,#desk[data-step="3"] .eyes{display:none}
+#desk:not([data-step="0"]) #seat{border-color:transparent}
+#desk:not([data-step="0"]) #chair,#desk:is([data-step="2"],[data-step="3"]) #ink,#desk[data-step="3"] #holes{opacity:1}
+#desk[data-step="3"] #slip{transform:translate(-2px,4px) rotate(2deg)}
+#desk[data-step="3"] #stub{transform:translate(15px,14px) rotate(-8deg)}
+#desk[data-step="3"] #visitor{transform:translate(4px,-8px) rotate(5deg)}
+#say{position:absolute;right:14px;top:210px;width:210px;height:49px;text-align:center;font-weight:650;display:grid;place-items:center;line-height:1.34;font-size:16px}
+#act{position:absolute;left:142px;width:196px;height:52px;bottom:22px;border:0;background:#193f4f;color:#fffbe4;font-size:17px;font-weight:750;border-radius:12px;box-shadow:0 5px #0a2530;display:flex;gap:12px;justify-content:center;align-items:center}
+#act:active{translate:0 4px;box-shadow:0 1px #0a2530}
+#act:focus-visible{outline-color:#173a4a;outline-offset:6px}
+#glyph{color:#ffd784;display:flex;width:24px;justify-content:center;align-items:center;font-size:24px}
+#glyph svg{width:31px;height:31px;padding:2px;border-radius:50%;background:#fff4d7;flex-shrink:0}
+#desk[data-step="1"] #act{background:#a83527;box-shadow:0 5px #762d21}
+#desk[data-step="3"] #act{background:#fff7da;color:#233b48;box-shadow:0 5px #c17a50}
+#desk[data-step="3"] #glyph{color:#173d4c}
+@media(prefers-reduced-motion:reduce){#visitor,#slip,#stub{transition:none}}
+</style>
+<div id="desk" data-step="0">
+ <div id="slip">
+  <div id="paper">
+   <div class="film"><i></i><time></time></div>
+   <div id="title">屋顶<br>电影票</div>
+   <div id="ticketid">露天场 · 入场券</div>
+   <div id="seat"><span id="blank">座位号</span>
+    <svg id="chair" viewBox="0 0 100 100" fill="none" stroke="#19615f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <circle cx="50" cy="50" r="46" stroke-width="2"/>
+     <path d="M21 28l19 55m17-60 21 53M42 83l19-35m-4 33 17-34M32 52l27 26m1-32 18-2M25 26l33-5 4 14-32 5Z"/>
+     <path d="M33 52l30-6 12 5-30 9Z" fill="#7cc8ae"/>
+     <path d="M27 30l29-4m-28 9 30-5" stroke-width="3"/>
+     <circle cx="51" cy="67" r="3" fill="#fff6d5" stroke-width="2"/>
+    </svg>
+   </div>
+  </div>
+  <div id="stub">票 根<b>等候<br>入场</b><div id="serial"></div></div>
+  <div id="holes"></div>
+  <svg id="ink" viewBox="0 0 72 72" aria-hidden="true">
+    <g fill="#cc4032">
+     <ellipse cx="14" cy="31" rx="7" ry="10" transform="rotate(-24 14 31)"/><ellipse cx="27" cy="18" rx="7" ry="10" transform="rotate(-9 27 18)"/><ellipse cx="44" cy="18" rx="7" ry="10" transform="rotate(10 44 18)"/><ellipse cx="58" cy="30" rx="7" ry="10" transform="rotate(22 58 30)"/>
+     <path d="M18 48Q35 16 53 47C62 62 51 67 40 62Q36 60 30 62C15 66 10 57 18 48Z"/>
+    </g>
+  </svg>
+ </div>
+ <svg id="visitor" viewBox="0 0 146 146" aria-hidden="true">
+  <path d="M9 150Q1 113 33 89L15 88Q2 67 16 49L19 12Q20 3 27 7L53 25Q67 21 82 25L109 8Q119 3 119 15L120 47Q139 77 112 96Q138 108 135 149Z" fill="#153648"/>
+  <path d="M27 22L43 34 25 41ZM108 22L92 34 110 41Z" fill="#ee977d"/>
+  <path d="M39 148Q44 105 71 105Q95 106 104 148" fill="#fff4d4"/>
+  <g class="eyes" fill="#ffe17e"><ellipse cx="47" cy="62" rx="11" ry="13"/><ellipse cx="94" cy="62" rx="11" ry="13"/><g fill="#193648"><ellipse cx="50" cy="60" rx="5" ry="9"/><ellipse cx="97" cy="60" rx="5" ry="9"/></g></g>
+  <g class="smile" stroke="#ffdf95" stroke-width="4" stroke-linecap="round" fill="none"><path d="M36 64q10-14 20 0m27 0q10-14 20 0"/></g>
+  <path d="M65 74h10l-5 5Z" fill="#ffc1a3"/>
+  <path d="M70 79q-6 10-12 2m12-2q6 10 12 2M42 76L7 68m35 14L6 85m95-9 36-10m-36 15 37 4" fill="none" stroke="#ffefd0" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M33 100q33 14 75-1" stroke="#cb4837" stroke-width="9" fill="none"/><circle cx="72" cy="111" r="9" fill="#ffd15f"/>
+ </svg>
+ <div id="say" aria-live="polite"></div>
+ <button id="act"><span id="glyph" aria-hidden="true"></span><span id="verb"></span></button>
+</div>
+<script>
+(()=>{
+ const $=s=>document.querySelector(s),proof=window.cuts,desk=$('#desk'),say=$('#say'),act=$('#act'),glyph=$('#glyph');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const actions=['印上折叠椅','请猫盖爪印','撕下票根','再做一张'];
+ let step=0;
+ const stamp=(el,deg)=>{
+   if(!reduce)el.animate([{transform:'scale(2.1) rotate(-22deg)',opacity:0},{transform:'scale(.9) rotate('+deg+'deg)',opacity:1,offset:.72},{transform:'scale(1) rotate('+deg+'deg)'}],{duration:380,easing:'ease-out'});
+ };
+ function draw(){
+   desk.dataset.step=step;
+   $('time').textContent=proof[0].stamp.slice(0,5).replace('-','.')+'  /  手写票';
+   say.textContent=step<3?proof[step+1].quote:'票根留下，正票归猫。';
+   $('#verb').textContent=actions[step];
+   $('#stub b').textContent=['待盖章','等客人','待验票','已验票'][step];
+   $('#ticketid').textContent=step<2?'露天场 · 入场券':'露天场 · 猫咪票';
+   if(step===0||step===1){
+     const icon=$(step===0?'#chair':'#ink').cloneNode(true);
+     icon.removeAttribute('id');glyph.replaceChildren(icon)
+   }else glyph.textContent=step===2?'✂':'↻';
+   if(step===1)stamp($('#chair'),0);
+   if(step===2){stamp($('#ink'),16);if(!reduce)$('#visitor').animate([{translate:'0 0'},{translate:'8px -18px'},{translate:'0 0'}],{duration:380})}
+ }
+ act.onclick=()=>{step=(step+1)%4;draw()};
+ draw()
+})();
+</script>
