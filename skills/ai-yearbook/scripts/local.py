@@ -74,8 +74,11 @@ def stream(p):
         with zopen(p, 'rb') as f:
             yield f
     elif shutil.which('zstd'):
-        cmd = [shutil.which('zstd'), '-qdc', '--', str(p.absolute())]
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        # Open paths with Python's Unicode-aware file API. Some Windows zstd CLIs
+        # cannot open a non-ASCII profile name passed through argv.
+        cmd = [shutil.which('zstd'), '-qdc']
+        with p.open('rb') as source:
+            proc = subprocess.Popen(cmd, stdin=source, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         try:
             yield proc.stdout
             if proc.wait() != 0:
