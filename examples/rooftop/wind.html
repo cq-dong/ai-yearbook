@@ -113,7 +113,7 @@
    const gap=slot.getBoundingClientRect(),near=Math.hypot(e.clientX-gap.x-gap.width/2,e.clientY-gap.y-gap.height/2)<50;
    const moved=Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>7;
    drag=null;tile.style.translate='';
-   if(near)restore();
+   if(near||!moved)restore();
    else if(moved){tile.onclick=null;setTimeout(()=>tile.onclick=restore,100)}
  };
  show()
