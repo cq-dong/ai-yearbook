@@ -1117,13 +1117,27 @@ const audio=$('#bgm'),music=$('#music');
 let silent=false,timer;
 function toast(text){$('#toast').textContent=text;$('#toast').style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.opacity=0,2300)}
 function playMusic(explicit=false){
- if(!silent&&audio.paused)audio.play().catch(()=>{if(explicit)toast('请点击右上角开启配乐')});
+ if(!document.hidden&&!silent&&audio.paused)audio.play().catch(()=>{if(explicit)toast('请点击右上角开启配乐')});
 }
 function sync(){
  music.classList.toggle('playing',!audio.paused);
- music.title=audio.paused?'播放配乐':'暂停配乐';music.setAttribute('aria-label',music.title);
+ music.title=(audio.paused?'播放配乐':'暂停配乐')+'《再按一次回车》';music.setAttribute('aria-label',music.title);
 }
-audio.volume=.58;audio.onplay=audio.onpause=sync;
+let fadeFrame;
+audio.volume=.68;
+audio.onplay=()=>{
+ sync();
+ cancelAnimationFrame(fadeFrame);
+ const start=performance.now();
+ function fade(now){
+  const t=Math.min(1,Math.max(0,(now-start)/420));
+  audio.volume=.68*Math.sin(Math.PI*t/2);
+  if(t<1)fadeFrame=requestAnimationFrame(fade);
+ }
+ fade(start);
+};
+audio.onpause=()=>{cancelAnimationFrame(fadeFrame);sync()};
+sync();
 music.onclick=()=>{silent=!audio.paused;if(silent)audio.pause();else playMusic(true)};
 $('#info').onclick=()=>readFromTop($('#about'));$('#close').onclick=()=>$('#about').close();
 all('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));

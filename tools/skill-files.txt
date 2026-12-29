@@ -39,9 +39,11 @@ references/portraits.md
 references/story.md
 references/studio.md
 references/v5.md
+references/work-clients.md
 scripts/annual.py
 scripts/chapters.py
 scripts/chrome.cjs
+scripts/client_export.py
 scripts/cloud.py
 scripts/dialogue.py
 scripts/editors.py
@@ -62,6 +64,7 @@ sql/schema.sql
 sql/yearbook.sql
 tests/test_annual.py
 tests/test_chapters.py
+tests/test_client_export.py
 tests/test_cloud.py
 tests/test_editors.py
 tests/test_excerpts.py
@@ -72,4 +75,5 @@ tests/test_replay.py
 tests/test_storyboard.py
 tests/test_studio.py
 tests/test_transcript.py
+tests/test_work_clients.py
 tests/test_yearbook.py

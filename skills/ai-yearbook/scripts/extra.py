@@ -1,13 +1,25 @@
 from __future__ import annotations
 
 import json
+import re
+from datetime import date, timezone
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
+
+from features import when
 
 
 SOURCE_KIMI = "kimi-cli"
 SOURCE_QWEN = "qwen-code"
+SOURCE_DOUBAO = "豆包工作"
+SOURCE_QWEN_WORK = "千问工作台"
+# The capture pass keys native session IDs by the trusted display name.
+DIALOGUE_NAMES = {
+    SOURCE_QWEN: "Qwen Code",
+    SOURCE_DOUBAO: SOURCE_DOUBAO,
+    SOURCE_QWEN_WORK: SOURCE_QWEN_WORK,
+}
 SOURCE_COPILOT = "github-copilot-cli"
 SOURCE_PI = "pi"
 SOURCE_OPENCLAW = "openclaw"
@@ -58,6 +70,75 @@ def _sorted_files(base: Path, pattern: str) -> List[Path]:
         return []
 
 
+_CHAT_STEMS = ("chat", "messages", "conversation", "session", "history", "transcript", "trajectory")
+
+
+def _children(folder: Path) -> List[Path]:
+    """One level only. Never descend through a client, session or file symlink."""
+    try:
+        return sorted(p for p in folder.iterdir() if not p.is_symlink())
+    except OSError:
+        return []
+
+
+def _directories(root: Path, *parts: str) -> Iterator[Path]:
+    if root.is_symlink() or not root.is_dir():
+        return
+    if not parts:
+        yield root
+        return
+    children = _children(root) if parts[0] == "*" else [root / parts[0]]
+    for child in children:
+        yield from _directories(child, *parts[1:])
+
+
+def _dated(name: str) -> bool:
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{8}", name):
+        return False
+    digits = name.replace("-", "")
+    try:
+        date(int(digits[:4]), int(digits[4:6]), int(digits[6:]))
+        return True
+    except ValueError:
+        return False
+
+
+def _chat_files(chats: Path, dated_only: bool) -> Iterator[Path]:
+    for item in _children(chats):
+        if not dated_only and item.is_file() and item.suffix in (".jsonl", ".json"):
+            if item.stem not in ("index", "metadata", "settings", "config"):
+                yield item
+        if not item.is_dir():
+            continue
+        if _dated(item.name):
+            sessions = _directories(item, "*")
+        elif not dated_only:
+            sessions = [item]
+        else:
+            continue
+        for session in sessions:
+            for path in _children(session):
+                if (path.suffix in (".json", ".jsonl") and path.is_file()
+                        and (path.stem in _CHAT_STEMS or path.stem == session.name)):
+                    yield path
+
+
+def _work_files(home: Path) -> Iterator[Tuple[str, Path]]:
+    for client in ("Doubao", ".doubao"):
+        for chats in _directories(home, client, "chats"):
+            for path in _chat_files(chats, dated_only=True):
+                yield SOURCE_DOUBAO, path
+    for folder in _directories(home, ".doubao", "agent_mode", "workspace", ".sessions", "*"):
+        path = folder / "trajectory.jsonl"
+        if not path.is_symlink() and path.is_file():
+            yield SOURCE_DOUBAO, path
+    for client in (".qwenwork", ".qwenworkcn"):
+        for parts in (("chats",), ("projects", "*", "chats"), ("tmp", "*", "chats")):
+            for chats in _directories(home, client, *parts):
+                for path in _chat_files(chats, dated_only=False):
+                    yield SOURCE_QWEN_WORK, path
+
+
 def discover(home: Path) -> Iterator[Tuple[str, Path]]:
     """Yield supported local record files without reading their contents."""
     home = Path(home)
@@ -72,6 +153,8 @@ def discover(home: Path) -> Iterator[Tuple[str, Path]]:
                 qwen_paths.append(path)
     for path in sorted(set(qwen_paths)):
         yield SOURCE_QWEN, path
+
+    yield from _work_files(home)
 
     copilot_base = home / ".copilot" / "session-state"
     if copilot_base.is_dir():
@@ -113,7 +196,7 @@ def _iter_json_object_lines(path: Path, stats: Counter) -> Iterator[Dict[str, An
                 continue
             try:
                 value = json.loads(line)
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, RecursionError):
                 stats["malformed"] += 1
                 continue
             if not isinstance(value, dict):
@@ -272,6 +355,29 @@ def _is_qwen_user_record(record: Dict[str, Any]) -> bool:
     return not (isinstance(subtype, str) and subtype in _QWEN_NON_USER_SUBTYPES)
 
 
+def _visible_message(obj: Dict[str, Any]) -> bool:
+    return (not any(obj.get(k) for k in (
+        "thought", "thinking", "synthetic", "ignored", "isMeta", "isSidechain",
+        "isCompactSummary", "toolUseResult", "tool_calls", "toolCalls", "tool_call_id",
+        "functionCall", "functionResponse", "function_call", "isPartial", "partial",
+        "isStreaming", "isSystem", "internal", "hidden", "isThinking", "isTool",
+        "toolCall", "toolResult", "tool_use", "tool_result", "isDelta", "delta"))
+        and obj.get("finishReason") in (None, "STOP", "stop", "end_turn", "completed")
+        and obj.get("stop_reason") in (None, "stop", "end_turn", "completed")
+        and obj.get("phase") in (None, "final", "final_answer", "answer")
+        and obj.get("isFinal", True) is True and obj.get("final", True) is True
+        and obj.get("finish_reason") in (None, "stop", "end_turn", "completed")
+        and obj.get("status") in (None, "done", "completed", "success", "finished", "final"))
+
+
+def _message_text(content: Any) -> str:
+    parts = content if isinstance(content, list) else [content]
+    return _content_text([part for part in parts if isinstance(part, str) or (
+        isinstance(part, dict) and _visible_message(part)
+        and part.get("type") in (None, "text", "input_text", "output_text")
+        and "role" not in part)])
+
+
 def _events_qwen(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
     fallback_session = path.stem
     for record in _iter_json_object_lines(path, stats):
@@ -281,6 +387,15 @@ def _events_qwen(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
             continue
 
         record_type = record.get("type")
+        message = record.get("message")
+        if (not _visible_message(record)
+                or (isinstance(message, dict) and (
+                    not _visible_message(message) or message.get("type") not in (None, "message", record_type)
+                    or (record_type == "user" and message.get("role") not in (None, "user"))))
+                or record.get("role") not in (None, record_type, "model" if record_type == "assistant" else "user")
+                or (record_type == "assistant" and record.get("subtype") not in (None, "", "final", "answer"))):
+            stats["ignored_non_message"] += 1
+            continue
         if _is_qwen_user_record(record):
             role = "user"
             payload = record.get("systemPayload")
@@ -288,14 +403,12 @@ def _events_qwen(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
             if isinstance(payload, dict) and isinstance(payload.get("displayText"), str):
                 text = _clean_text(payload.get("displayText"))
             if not text:
-                message = record.get("message")
-                if isinstance(message, dict) and message.get("role") in ("user", None):
-                    text = _content_text(message.get("parts"))
+                if isinstance(message, dict):
+                    text = _message_text(message.get("parts"))
         elif record_type == "assistant":
             role = "assistant"
-            message = record.get("message")
             if isinstance(message, dict) and message.get("role") in ("model", "assistant"):
-                text = _content_text(message.get("parts"))
+                text = _message_text(message.get("parts"))
             else:
                 text = ""
         else:
@@ -319,6 +432,103 @@ def _events_qwen(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
             yield recorded
         else:
             stats["skipped_empty_or_filtered"] += 1
+
+
+def _work_records(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
+    """Only flat JSONL messages, a JSON array, or a JSON messages envelope."""
+    if path.suffix == ".jsonl":
+        yield from _iter_json_object_lines(path, stats)
+        return
+    try:
+        with path.open("rb") as handle:
+            stats["files"] += 1
+            raw = handle.read(16 * 1024 * 1024 + 1)
+            if len(raw) > 16 * 1024 * 1024:
+                stats["file_limit"] += 1
+                return
+            doc = json.loads(raw)
+    except OSError:
+        stats["unreadable_files"] += 1
+        return
+    except (ValueError, RecursionError):
+        stats["malformed"] += 1
+        return
+    rows = doc.get("messages") if isinstance(doc, dict) else doc
+    if not isinstance(rows, list):
+        stats["skipped_unsupported"] += 1
+        return
+    for row in rows:
+        if not isinstance(row, dict):
+            stats["malformed"] += 1
+            continue
+        if isinstance(doc, dict) and not _session_id(row):
+            row = dict(row, sessionId=_session_id(doc))
+        yield row
+
+
+def _identifier(obj: Dict[str, Any], *keys: str) -> str:
+    for key in keys:
+        value = obj.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+        if type(value) is int:
+            return str(value)
+    return ""
+
+
+def _session_id(obj: Dict[str, Any]) -> str:
+    return _identifier(obj, "sessionId", "session_id", "conversationId", "conversation_id", "chatId", "chat_id")
+
+
+def _events_work(source: str, path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
+    # Never infer a date from folder names, file metadata, or a session header.
+    # A folder title can recur on different dates or in unrelated projects.
+    # Keep those sessions separate unless the client supplies a native ID.
+    fallback = str(path.with_suffix("") if path.parent.name == "chats" else path.parent)
+    if path.parent.parent.name == ".sessions":
+        fallback = path.parent.name
+    for row in _work_records(path, stats):
+        msg = row.get("message", row)
+        if not isinstance(msg, dict):
+            stats["skipped_unsupported"] += 1
+            continue
+        role = msg.get("role", row.get("role", row.get("type")))
+        if role == "model" and source == SOURCE_QWEN_WORK:
+            role = "assistant"
+        if (role not in ("user", "assistant")
+                or row.get("type") not in (None, "message", role)
+                or row.get("role", role) not in (role, msg.get("role"))
+                or (_session_id(row) and _session_id(msg) and _session_id(row) != _session_id(msg))
+                or any(not _visible_message(obj)
+                       or obj.get("subtype") not in (None, "", "final", "answer", "text")
+                       or obj.get("provenance") not in (None, "", "real_user" if role == "user" else "model")
+                       for obj in (row, msg))
+                or msg.get("type") not in (None, "message", "text", role)):
+            stats["ignored_non_message"] += 1
+            continue
+        stamp = _pick_timestamp(*(obj.get(k) for obj in (msg, row)
+                                  for k in ("timestamp", "createdAt", "created_at", "time", "ts")))
+        if stamp is None:
+            stats["skipped_no_timestamp"] += 1
+            continue
+        try:
+            when(stamp, timezone.utc)
+        except (TypeError, ValueError, OverflowError, OSError):
+            stats["invalid_time"] += 1
+            continue
+        text = _message_text(msg.get("content", msg.get("parts", msg.get("text"))))
+        payload = row.get("systemPayload")
+        if source == SOURCE_QWEN_WORK and role == "user" and isinstance(payload, dict):
+            text = _clean_text(payload.get("displayText")) or text
+        sid = _session_id(row) or _session_id(msg) or fallback
+        mid = _identifier(msg, "uuid", "messageId", "message_id", "id") or _identifier(
+            row, "uuid", "messageId", "message_id", "id")
+        event = _make_event(source, sid, mid, stamp, role, text, row.get("cwd"))
+        if event is None:
+            stats["skipped_empty_or_filtered"] += 1
+            continue
+        stats["events"] += 1
+        yield event
 
 
 def _events_copilot(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
@@ -428,6 +638,9 @@ def events(
     """Yield normalized user/assistant messages from one public-format record file."""
     canonical = _canonical_source(source)
     record_path = Path(path)
+    if canonical in (SOURCE_DOUBAO, SOURCE_QWEN_WORK):
+        yield from _events_work(canonical, record_path, stats)
+        return
     parsers = {
         SOURCE_KIMI: _events_kimi,
         SOURCE_QWEN: _events_qwen,

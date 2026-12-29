@@ -8,6 +8,8 @@
 
 把散落在不同 AI 助手里的对话，做成一本能翻、能玩、能听的中文年度回放。
 
+戴上耳机，点「开启回放」。两分钟的原创纯音乐《再按一次回车》从第一声钢琴陪你翻起。
+
 [**▶ 玩一遍屋顶影院**](https://cq-dong.github.io/ai-yearbook/)　·　[**↓ 下载 Skill**](https://github.com/cq-dong/ai-yearbook/releases/latest/download/ai-yearbook.zip)　·　[看看 18 张画像](https://cq-dong.github.io/ai-yearbook/portraits/)　·　[English](README.en.md)
 
 [![Checks](https://github.com/cq-dong/ai-yearbook/actions/workflows/checks.yml/badge.svg)](https://github.com/cq-dong/ai-yearbook/actions/workflows/checks.yml)
@@ -85,6 +87,23 @@ python3 tools/install.py --target codex
 
 > [!IMPORTANT]
 > **本地统计与模型阅读有不同的隐私边界。** Python 采集和渲染脚本在本地运行。完整回放需要当前助手阅读经规则脱敏的正文，使用云模型时文本可能进入其服务。脱敏会有遗漏。工作目录和完整 HTML 请留给自己，分享前检查海报。可先选一份备份，或只用不调用模型的统计模式。[隐私说明](PRIVACY.md)
+
+## 白天在 WorkBuddy 改稿，晚上又去千问追问？
+
+你可以在一个助手里做整本年报。它会把不同来源的会话放在同一条时间线上。只有找得到原话的地方，才会讲你如何把一件事交给下一位助手。
+
+| 对话来自哪里 | 能读什么 | 验证范围 |
+|---|---|---|
+| WorkBuddy | 本机项目会话、指定导出的双方文字 | 本机日志实测，导入用虚构样本测试 |
+| 豆包工作 | 尝试识别工作区会话，也可指定 JSON / JSONL | 实验性，虚构样本测试 |
+| 千问工作台（QwenWork） | 尝试识别本地聊天文件，也可指定 JSON / JSONL | 实验性，虚构样本测试 |
+| Qwen Code | 新旧聊天目录中的提问与可见回复，单独统计 | 虚构样本测试 |
+
+**试试直接这样说**
+
+> 用 ai-yearbook 先看看这台电脑能读到哪些助手。把我指定的豆包工作、千问导出和本机记录一起做成年报。挑一次我让 AI 重来的经历，翻回当时的原话。没有的记录告诉我，别帮我编。
+
+[导出格式、合并命令与覆盖限制](skills/ai-yearbook/references/work-clients.md) · [更多客户端](skills/ai-yearbook/references/local.md)
 
 ## 你会翻到什么？
 

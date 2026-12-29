@@ -373,12 +373,15 @@ def main(argv=None):
     parser.add_argument('--no-local',action='store_true')
     parser.add_argument('--import',dest='exports',type=Path,action='append',default=[])
     parser.add_argument('--tz',default='local')
-    parser.add_argument('--transcript',type=Path,help='仅读取一份本地 JSONL 双方消息，不扫描主目录')
+    parser.add_argument('--transcript',type=Path,action='append',help='本地 JSONL 双方消息，可重复，默认不扫描主目录')
+    parser.add_argument('--with-local',action='store_true',help='明确将 --transcript 与本机或指定 --home 目录合并')
     parser.add_argument('--year',type=int)
     parser.add_argument('--full-read',action='store_true',help='仅配合 --prepare，另存私有脱敏双方可见文本，供 C 版逐包阅读')
     a=parser.parse_args(argv)
-    if a.transcript and (a.demo or a.home or a.root or a.exports or a.compose or a.check):
-        parser.error('--transcript 单独使用，不能与其他来源或编排命令混用。')
+    if a.with_local and (not a.transcript or a.no_local):
+        parser.error('--with-local 需要 --transcript，不能与 --no-local 同用。')
+    if a.transcript and (a.demo or (a.home and not a.with_local) or a.root or a.exports or a.compose or a.check):
+        parser.error('--transcript 默认独立使用，合并本地目录请加 --with-local。')
     if a.full_read and not a.prepare:parser.error('--full-read 只能配合 --prepare。')
     if a.check and a.out:parser.error('--check 无需 --out。')
     a.compose=a.compose or a.check
@@ -435,7 +438,8 @@ def main(argv=None):
         origin='合成演示' if a.demo else ('本机与导出文件' if not a.no_local or a.root else '用户提供的导出文件') if a.exports else '本机记录'
         try:
             if a.transcript:origin='指定的本地 JSONL'
-            if a.home or a.root:
+            if a.with_local:origin='指定的 JSONL 与'+('指定备份目录' if a.home else '本机记录')
+            elif a.home or a.root:
                 origin='指定备份或客户端目录' if not a.exports else '指定目录和导出文件'
                 if a.root and not a.no_local and not a.home:origin='本机及指定来源'
             tokens=meter.totals(files,eligible,db.execute('SELECT year FROM run').fetchone()[0],y.tzarg(a.tz))

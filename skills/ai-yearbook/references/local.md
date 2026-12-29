@@ -29,6 +29,7 @@ python3 scripts/yearbook.py --year 2026 --tz +08:00 --out ../my-yearbook
 | Claude Code | `~/.claude/projects/*/*.jsonl` | 实际文件验证。读取顶层用户消息，排除子目录、旁支标记、工具回调、摘要和元消息。见 [Claude Code 会话机制](https://code.claude.com/docs/en/how-claude-code-works)。 |
 | DeepSeek Harness | `~/.dsh/sessions/**/session*.jsonl[.zstd]` 和 `~/.dsh/profiles/*/sessions` | 实际 v4 记录验证。读取 `user/message` 用户输入，排除有代理深度、上下文注入和机器人标记的消息。与 DeepSeek 网页账号分开。 |
 | OpenCode | `~/.local/share/opencode/opencode.db`，旧版 `storage/message`、`storage/part` | 新版 `session_message` 实际文件验证，旧版 `message`、`part` 用合成数据验证。只读查询。见 [官方存储说明](https://opencode.ai/docs/troubleshooting/)。 |
+| 豆包工作、千问工作台 | 限定的工作区会话文件 | 实验性识别。只有虚构样本测试。详见[工作助手](work-clients.md)。 |
 | WorkBuddy、CodeBuddy | `~/.workbuddy/projects/*/*.jsonl`、`~/.codebuddy/projects/*/*.jsonl` | WorkBuddy 实际文件验证。取 `user_query` 和用户文字。CodeBuddy 仅兼容同结构，未验证其他存储版本。 |
 | QoderWork、Qoder | `~/.qoderwork/projects/*/*.jsonl`、`~/.qoder/projects/*/*.jsonl` | QoderWork 实际文件验证。Qoder 仅兼容同结构。 |
 | MiniMax Code | `~/.minimax/v2/sessions/**/messages.jsonl` | 根据[公开格式分析](https://vshulcz.github.io/deja-vu/registry/mcode.html)构造样例，优先取真实输入字段或 UTF-16 范围。未恢复已移入快照的历史。 |

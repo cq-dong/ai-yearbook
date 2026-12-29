@@ -2,7 +2,7 @@
 import collections, hashlib, json, re, sqlite3
 from contextlib import closing
 from pathlib import Path
-import local, excerpts, transcript
+import local, excerpts, transcript, extra
 from features import when
 
 # Prefer withholding an entire sensitive line, even when it mixes prose and inline credentials.
@@ -96,14 +96,32 @@ def assistants(src,p,allowed,errors):
                 yield a.get('sessionId') or sid,d.get('timestamp') or ts,visible(d.get('content')),'answer'
     if not got:yield from fallback
 
+def extra_replies(src, path, errors):
+    # The first pass already audits all rows. Only read failures belong in
+    # C edition errors, which otherwise turn a successful prepare into exit 3.
+    audit=collections.Counter()
+    name=extra.DIALOGUE_NAMES[src]
+    for row in extra.events(src,path,audit):
+        if row['role']=='assistant':
+            yield name,row['session'],row['ts'],row['text'],'answer',row['mid']
+    for reason in ('unreadable_files','file_limit','malformed'):
+        if audit[reason]:errors[name+'_'+reason]+=audit[reason]
+
 def read_stream(files,active,zone,year,until,onreply):
     errors=collections.Counter()
     seen=set()
+    seen_ids=set()
     for s,p,m in files:
-        if m is not transcript and (m is not local or s not in SUPPORTED):continue
         try:
-            stream=transcript.replies(p) if m is transcript else ((s,*r) for r in assistants(s,p,active,errors))
-            for source,native,ts,body,kind in stream:
+            if m is extra and s in extra.DIALOGUE_NAMES:
+                stream=extra_replies(s,p,errors)
+            elif m is transcript:
+                stream=((*r,'') for r in transcript.replies(p,scoped=True))
+            elif m is local and s in SUPPORTED:
+                stream=((s,*r,'') for r in assistants(s,p,active,errors))
+            else:
+                continue
+            for source,native,ts,body,kind,mid in stream:
                 key=(source,str(native))
                 if not body or not body.strip() or key not in active:continue
                 try:ms,dt=when(ts,zone)
@@ -112,7 +130,8 @@ def read_stream(files,active,zone,year,until,onreply):
                 first,session,project=active[key]
                 if dt.year!=year or ms<first or ms>until:continue
                 identity=(session,ms,hashlib.sha256(body.encode('utf8','replace')).digest())
-                if identity in seen:continue
+                if identity in seen or (mid and (session,mid) in seen_ids):continue
+                if mid:seen_ids.add((session,mid))
                 seen.add(identity)
                 onreply(session,project,source,ms,dt,kind,body)
         except (OSError,ValueError,sqlite3.Error,AttributeError,TypeError,KeyError,EOFError,ModuleNotFoundError) as err:

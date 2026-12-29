@@ -25,8 +25,9 @@ ROOT = (zipfile.Path(__loader__.archive)/'ai-yearbook' if hasattr(__loader__, 'a
         else Path(__file__).resolve().parents[1])
 NAMES = {k: k for k in list(local.PATTERNS)+['ChatGPT', 'Microsoft Copilot', 'Perplexity', 'Claude', 'DeepSeek', 'Windsurf', 'Workspace', 'Cursor',
                                              'Cline', 'Roo Code', 'Kimi CLI', 'Qwen Code', 'OpenClaw', 'Pi', 'Gemini', 'GitHub Copilot CLI', 'VS Code Copilot', '通用导入', '云端导出', '演示', 'API 客户端']}
-NAMES.update({'cursor': 'Cursor', 'vscode-copilot': 'VS Code Copilot', 'cline': 'Cline', 'roo-code': 'Roo Code', 'kimi-cli': 'Kimi CLI', 'qwen-code': 'Qwen Code', 'github-copilot-cli': 'GitHub Copilot CLI',
+NAMES.update({'cursor': 'Cursor', 'vscode-copilot': 'VS Code Copilot', 'cline': 'Cline', 'roo-code': 'Roo Code', 'kimi-cli': 'Kimi CLI', 'github-copilot-cli': 'GitHub Copilot CLI',
              'pi': 'Pi', 'openclaw': 'OpenClaw', 'claude.ai': 'Claude', 'deepseek-chat': 'DeepSeek', 'claude-code': 'Claude Code', 'gemini-cli': 'Gemini CLI', 'minimax': 'MiniMax Code', 'dsh': 'DeepSeek Harness'})
+NAMES.update(extra.DIALOGUE_NAMES)
 NAMES = {k.lower(): v for k, v in NAMES.items()}
 
 
@@ -79,11 +80,14 @@ def discover(args):
             seen.add(key)
     if getattr(args,'transcript',None):
         import transcript
-        source_path=args.transcript.expanduser()
-        if not source_path.is_file():raise ValueError('请指定可读的 JSONL 文件。')
-        add(transcript.NAME,source_path,transcript)
-        stats[transcript.NAME]['found_files']=1
-        return files,stats
+        paths=args.transcript if isinstance(args.transcript,list) else [args.transcript]
+        for path in paths:
+            source_path=path.expanduser()
+            if not source_path.is_file():raise ValueError('请指定可读的 JSONL 文件。')
+            add(transcript.NAME,source_path,transcript)
+        if not getattr(args,'with_local',False):
+            stats[transcript.NAME]['found_files']=len(files)
+            return files,stats
     if not args.no_local and not args.demo:
         for home in (args.home or [Path.home()]):
             for mod in [local, editors, extra]:

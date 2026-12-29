@@ -36,7 +36,18 @@ class _LimitError(Exception):
     pass
 
 
+# Match the coding client before shorter Qwen filename hints.
+CLIENT_ALIASES = {
+    "Qwen Code": ("qwen code", "qwen-code", "qwen_code", "qwencode"),
+    "豆包工作": ("豆包工作", "豆包", "doubao-work", "doubao_work", "doubao work", "doubaowork", "doubao"),
+    "千问工作台": ("千问工作台", "千问", "通义千问", "qwen-workbench", "qwen_workbench", "qwen workbench", "qwenworkbench",
+                 "qwen-work", "qwen_work", "qwenwork", "qwenworkcn", "qwen", "qianwen"),
+    "WorkBuddy": ("workbuddy", "work-buddy", "work_buddy", "work buddy"),
+}
+_CLIENT_NAMES = {alias: name for name, aliases in CLIENT_ALIASES.items() for alias in aliases}
+
 _SOURCE_ALIASES = {
+    **_CLIENT_NAMES,
     "chatgpt": "ChatGPT",
     "openai": "ChatGPT",
     "openai chatgpt": "ChatGPT",
@@ -56,6 +67,7 @@ _SOURCE_ALIASES = {
 }
 
 _PRODUCT_HINTS = (
+    *_CLIENT_NAMES.items(),
     ("deepseek", "DeepSeek"),
     ("anthropic", "Claude"),
     ("claude", "Claude"),

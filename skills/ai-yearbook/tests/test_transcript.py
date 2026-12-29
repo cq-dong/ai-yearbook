@@ -39,3 +39,43 @@ class Transcript(unittest.TestCase):
         self.save()
         with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
             replay.main(['--transcript',str(self.path),'--home',str(self.root),'--scan'])
+
+    def test_repeated_exports_and_optional_home(self):
+        self.save()
+        second=self.root/'second.jsonl'
+        second.write_text(json.dumps(dict(self.chat[1],content='小船出发'))+'\n',encoding='utf8')
+        args=['--transcript',str(self.path),'--transcript',str(second),'--transcript',str(second),'--year','2025','--full-read','--prepare']
+        with contextlib.redirect_stdout(io.StringIO()):
+            with patch.object(local,'discover',side_effect=AssertionError('Unexpected local scan')):
+                replay.main(args+[str(self.root/'private')])
+            records=[json.loads(s) for s in (self.root/'private/dialogue/messages.jsonl').read_text(encoding='utf8').splitlines()]
+            self.assertEqual(len(records),4)
+            self.assertEqual(len({r[0] for r in records}),2)
+            with patch.object(local,'discover',return_value=[]) as scan:
+                replay.main(args+[str(self.root/'both'),'--with-local','--home',str(self.root)])
+                scan.assert_called_once_with(self.root.resolve())
+
+    def test_three_work_exports_with_qwen_code(self):
+        import client_export
+        code=self.root/'.qwen/projects/garden/chats/garden.jsonl'
+        code.parent.mkdir(parents=True)
+        code.write_text(''.join(json.dumps(dict(type=who,sessionId='s1',timestamp=1735689600+i,
+            message=dict(role='model' if i else 'user',parts=[dict(text=msg)])))+'\n'
+            for i,(who,msg) in enumerate([('user','画一朵花'),('assistant','已经画好花瓣')])) ,encoding='utf8')
+        work=self.root/'private'
+        args=['--home',str(self.root),'--with-local','--full-read','--year','2025','--tz','UTC','--prepare',str(work)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            for n,client in enumerate(('workbuddy','doubao-work','qwen-workbench')):
+                src=self.root/(client+'.json')
+                dest=src.with_suffix('.jsonl')
+                src.write_text(json.dumps(dict(messages=[dict(role=role,content=msg+client,timestamp=1735689700+10*n+i)
+                    for i,(role,msg) in enumerate([('user','窗台上种什么'),('assistant','可以种薄荷')])])),encoding='utf8')
+                client_export.main(['--input',str(src),'--client',client,'--out',str(dest)])
+                args+=['--transcript',str(dest)]
+            self.assertEqual(replay.main(args),0)
+        rows=[json.loads(s) for s in (work/'dialogue/messages.jsonl').read_text(encoding='utf8').splitlines()]
+        self.assertEqual(len(rows),8)
+        self.assertEqual({r[2] for r in rows},{'WorkBuddy','豆包工作','千问工作台','Qwen Code'})
+        self.assertEqual(len({r[0] for r in rows}),4)
+        for source in {r[2] for r in rows}:
+            self.assertEqual([r[5][0] for r in rows if r[2]==source],['U','A'])

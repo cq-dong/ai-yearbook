@@ -1,6 +1,6 @@
 ---
 name: ai-yearbook
-description: 根据本人本地 AI 会话、备份或授权的导出包生成中文 AI 年度报告、编程助手 Wrapped、AI 使用回顾。逐包读对话，总结表达习惯、工作与协作变化，制作带配乐和分享海报的 C 版年报，交付可离线翻页的单文件 HTML。也支持只扫描、统计或演示。
+description: 根据本人本地 AI 会话（含 WorkBuddy、豆包工作、千问工作台和 Qwen Code 等）、备份或授权的导出包生成中文 AI 年度报告、编程助手 Wrapped、AI 使用回顾。逐包读对话，总结表达习惯、工作与协作变化，制作带配乐和分享海报的 C 版年报，交付可离线翻页的单文件 HTML。也支持只扫描、统计或演示。
 ---
 
 # 我和 AI 的这一年
@@ -14,7 +14,9 @@ description: 根据本人本地 AI 会话、备份或授权的导出包生成中
 ## 在不同宿主中使用
 
 可从 Codex、Claude Code、OpenCode、DeepSeek Harness 或其他有本地文件和命令权限的智能体调用。读到本文件后，先定位它所在的技能目录，不能假设当前项目就是技能目录。只安装时停止在安装结果，不自动读取历史。用户请求先确认范围时，只执行 --scan 并等待回复。
-自建 API 助手的双方对话可用 `--transcript "/path/to/history.jsonl"` 作为独立输入。每行是带 session_id、role、timestamp、content 的 JSON，时间带时区，正文为纯文本。仅识别 user 和 assistant。此模式只读指定文件，不叠加本机目录。
+自建 API 助手的双方对话可用 `--transcript "/path/to/history.jsonl"` 作为独立输入。每行是带 session_id、role、timestamp、content 的 JSON，时间带时区，正文为纯文本。仅识别 user 和 assistant。默认只读指定文件，可重复传入。
+
+涉及 WorkBuddy、豆包工作、千问工作台或 Qwen Code，先看[工作助手接入](references/work-clients.md)。区分品牌、宿主与记录来源。先盘点，再核实实际保留的输入和双方文字。工作台兼容性属于实验性。找不到时告知用户可用本人导出，明确要求合并才加 --with-local。未读到的来源不分配角色、不创作故事。
 
 ## 先划清输入范围
 
