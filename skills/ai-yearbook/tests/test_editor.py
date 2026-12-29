@@ -153,3 +153,18 @@ class EditorialTests(unittest.TestCase):
         self.assertFalse(editor.contrast(journey.prepare([r(1,2,1),r(3,2,1)])))
         rows=[r(1,1,1),r(1,1,1),r(2,1,1),r(2,2,1),r(2,3,None)]
         self.assertEqual(editor.contrast(journey.prepare(rows))[0]['days'],[1,2])
+
+    def test_editor_sees_only_visible_calendar_text_and_hidden_turns(self):
+        page=dict(action='reveal',title='留下哪个？',body='你选了银色的小窗。',
+                  refs=[dict(quote=q) for q in ['要试什么颜色','我想要银色的小窗，再加点海蓝','做两版供你看。']])
+        self.assertTrue(editor.spoiler(page))
+        page['body']='要试什么颜色？'
+        self.assertFalse(editor.spoiler(page))
+        page.update(action='repeat',count=13,body='它说了 13 次。')
+        self.assertTrue(editor.spoiler(page))
+        page['body']='它说了 213 次。'
+        self.assertFalse(editor.spoiler(page))
+        doc=dict(annual=dict(pages=[],groups=[dict(name='月历',items=['journey'])]),
+                 journey=dict(title='上页标题',body='上页文字',months=[dict(month=4)],phases=[]))
+        copy=editor.review_copy(doc)[0]['content']
+        self.assertEqual(copy,dict(months=[dict(month=4)],phases=[]))

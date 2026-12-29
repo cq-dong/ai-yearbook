@@ -184,6 +184,30 @@ def verify_pitches(folder, tabs):
     return fingerprint([pool,pitches])
 
 
+def spoiler(page):
+    """Compare visible prose to initially hidden material. A match needs human review."""
+    mode=page.get('action')
+    if mode not in ('reveal','repeat','timeline','relay'):
+        return False
+    def plain(s):
+        return re.sub(r'[\W_]+','',s.casefold())
+    intro=plain(page['title'])+' '+plain(page['body'])
+    first=plain(page['refs'][0]['quote'])
+    if mode=='repeat' and re.search(r'(?<![0-9])'+str(page['count'])+r'(?![0-9])',intro):
+        return True
+    for ref in page['refs'][1:]:
+        quote=plain(ref['quote'])
+        # Ignore repeats of the visible setup, e.g. a copied handoff instruction.
+        width=min(len(quote),5)
+        if width<3:
+            continue
+        for i in range(len(quote)-width+1):
+            fragment=quote[i:i+width]
+            if fragment in intro and fragment not in first:
+                return True
+    return False
+
+
 def feedback(book, plan, pool, tabs):
     annual=book['annual']
     records={r[5]:r for r in tabs}
@@ -216,11 +240,9 @@ def feedback(book, plan, pool, tabs):
     used=Counter(q['id'] for p in plan['annual']['pages'] for q in p['refs'])
     if any(n>=3 for n in used.values()):
         warn('overlap','有原话在三个或更多页面反复出现。检查每次回扣是否都增加新信息。')
-    for p in plan['annual']['pages']:
-        if p.get('action') in ('reveal','repeat'):
-            last=p['refs'][-1]['quote']
-            if len(last)>=3 and last in (p['title']+p['body']).replace('\n',''):
-                warn('spoiler',p['id']+' 的最后一句已经被文案提前揭晓。')
+    for page in deck.values():
+        if spoiler(page):
+            warn('spoiler',page['id']+' 的开场可能提前给出了后续引文或计数。试读未点击的页面，保留悬念。')
     if len(order)>3:
         for i,k in enumerate(order[:-2]):
             if k in deck and deck[k]['style']=='letter' and not k.startswith('period-') and any(
@@ -251,6 +273,10 @@ def review_copy(book):
                 page=dict(page,periods=book['style'])
             if key=='team':
                 page=dict(page,clients=book['clients'])
+            if key=='journey':
+                # The shared title and overview have already appeared on the recap.
+                # The actual calendar shows only the selected phase and its month.
+                page=dict(phases=page['phases'],months=page['months'])
             if key=='projects':
                 page=[{k:v for k,v in item.items() if k!='id'} for item in page]
             if isinstance(page,dict):
