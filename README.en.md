@@ -22,6 +22,10 @@ The install target only sets a destination folder. The available shortcuts are `
 
 The included interface and narrative prompts are in Chinese. A capable agent can write its own captions. The built-in styles, 18 illustrations and soundtrack work without image generation, a CDN, or a separate model key. Windows users can substitute `py -3` for `python3`.
 
+### How a story earns its place
+
+The full workflow keeps a monthly work record alongside the moments worth replaying. After reading, the agent compares openings, checks the surrounding dialogue and chooses interactions that fit the evidence. It can reveal a reply, compare two requests, replay the timing, trace a handoff or count repeated answers. A separate review checks the draft before export. Cross-agent reading or review requires your permission. [Editorial guide in Chinese](skills/ai-yearbook/references/editor.md).
+
 ### Without an agent
 
 Python 3.9+ and SQLite 3.25+ are required. From the repository root:

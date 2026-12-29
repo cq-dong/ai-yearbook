@@ -42,6 +42,16 @@ if(save)fs.mkdirSync(save,{recursive:true,mode:0o700});
      if(!await page.locator('#readOriginal[open] .citation').count())problems.push([width,n,'无原话']);
      await page.locator('#readOriginal button').click();
     }
+    const beat=sec.locator('.beat');
+    if(await beat.count()){
+     const ticks=beat.locator('.beatPath button');
+     await ticks.last().click();
+     if(await ticks.last().getAttribute('aria-pressed')!=='true')problems.push([width,n,'未能揭晓末条']);
+     if(await beat.locator('.beatQuote').count()!==1)problems.push([width,n,'缺少故事原话']);
+     if(await beat.evaluate(e=>e.scrollWidth>e.clientWidth+2))problems.push([width,n,'故事卡超宽']);
+     await beat.locator('.beatBack').click();
+     await ticks.first().click();
+    }
     const months=sec.locator('.monthRail button');
     if(await months.count()){
      if(await months.count()!==12)problems.push([width,n,'日历未覆盖十二个月']);

@@ -230,6 +230,22 @@ def part(folder,meta):
         raise ValueError('分包已修改，请回到同一份快照。')
     return txt
 
+def valid_moments(moments, body):
+    # Only store local evidence pointers. Context may include assistant-only chunks.
+    if not isinstance(moments,list):
+        return False
+    for moment in moments:
+        if not isinstance(moment,dict) or set(moment)!={'ids','why'}:
+            return False
+        ids=moment['ids']
+        if not isinstance(ids,list) or not 1<=len(ids)<=5 or not all(
+                isinstance(i,str) and re.fullmatch(r'[UAP][0-9]+',i) and '['+i+' ' in body for i in ids):
+            return False
+        if len(set(ids))!=len(ids) or not isinstance(moment['why'],str) or not 4<=len(moment['why'].strip())<=180:
+            return False
+    return True
+
+
 def outstanding(folder,idx):
     missing=[]
     for entry in idx['parts']:
@@ -241,7 +257,7 @@ def outstanding(folder,idx):
             continue
         d=json.loads(p.read_bytes())
         if (d.get('n')!=n or d.get('sha')!=entry['sha'] or not re.fullmatch('[UAP][0-9]+',str(d.get('ref','')))
-             or '['+str(d['ref'])+' ' not in body or not isinstance(d.get('note'),str) or len(d['note'].strip())<12):
+             or '['+str(d['ref'])+' ' not in body or not isinstance(d.get('note'),str) or len(d['note'].strip())<12 or not valid_moments(d.get('moments',[]),body)):
             missing.append(n)
     return missing
 
@@ -261,7 +277,9 @@ if __name__=='__main__':
     cli.add_argument('work',type=Path)
     cli.add_argument('action',choices=['status','read','note'])
     cli.add_argument('values',nargs='*')
+    cli.add_argument('--moment',nargs=2,action='append',default=[],metavar=('IDS','WHY'),help='可重复。用逗号分隔本包编号，再写场面为何值得保留。')
     a=cli.parse_args()
+    if a.moment and a.action!='note':cli.error('--moment 只能用于 note。')
     info=json.loads((a.work/'dialogue/index.json').read_bytes())
     if a.action=='status':
         miss=outstanding(a.work,info)
@@ -278,4 +296,6 @@ if __name__=='__main__':
             _,code,ref,note=a.values
             if (meta['sha'][:10]!=code or not re.fullmatch(r'[UAP]\d+',ref)
                 or '['+ref+' ' not in body or len(note.strip())<12):cli.error('尾码、该包的编号或笔记长度不符合要求。')
-            dump(a.work/'notes'/('%04d.json'%n),encode(dict(n=n,sha=meta['sha'],ref=ref,note=note)))
+            moments=[dict(ids=ids.split(','),why=why) for ids,why in a.moment]
+            if not valid_moments(moments,body):cli.error('每个场面限本包一至五个不同的 U、A 或 P 编号，以及四至一百八十字观察。')
+            dump(a.work/'notes'/('%04d.json'%n),encode(dict(n=n,sha=meta['sha'],ref=ref,note=note,moments=moments)))

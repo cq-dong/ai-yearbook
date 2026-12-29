@@ -1181,7 +1181,8 @@ if(D.annual){
    const avatar=buddy(({dialog:'shock',pair:'wink',bars:'focus',letter:'sing',strip:'happy'})[mode]);
    stack.append(avatar);
    const stamps=page.refs;
-   if(mode==='bars'){
+   if(page.action)buildBeat(sec,stack,page);
+   else if(mode==='bars'){
      const slip=node(stack,'div','cslip');
      const head=node(slip,'div','cstub');node(head,'b','',D.year+'  /  '+page.by);node(head,'i','','•••');
      const max=Math.max(...page.lines.map(r=>r.value),1);
@@ -1404,7 +1405,7 @@ function settle(commit){
 }
 addEventListener('pointerdown',e=>{
  if(hand)settle(false);
- if(blocked()||!e.isPrimary||e.button!==0||!e.target.closest('#book')||e.target.closest('button,canvas,#pulse'))return;
+ if(blocked()||!e.isPrimary||e.button!==0||!e.target.closest('#book')||e.target.closest('button,canvas,input,#pulse'))return;
  const dial=e.target.closest('#dial');
  if(dial){
   const r=dial.getBoundingClientRect();

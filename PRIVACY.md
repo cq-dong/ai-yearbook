@@ -11,6 +11,8 @@
 | AI 编排 | 助手读入的文本、统计和创作笔记 | 进入当前助手上下文，云模型或其日志可能保留这些内容 |
 | 完整回放 | 经挑选的短引文、时间和工作区描述 | HTML 可离线打开，仍应作为私人文件保存 |
 
+选题和审稿文件同样私密。work-notes.json、moments.json、leads.json、windows.json、pitches.json、editor-report.json、reader-copy.json 和 review.json 可能包含引文、活动规律和未公开的想法。reader-copy.json 仅为复核裁掉原始长记录和候选笔记，仍然含有原话。单独使用另一名审稿人或智能体前先取得授权。
+
 ## 推荐做法
 
 1. 在本地终端运行 `--scan`，先确认范围。涉及工作资料时，确认你有权用选定的模型处理。可只提供专门准备的备份或少量导出。没有权限时只跑虚构示例。

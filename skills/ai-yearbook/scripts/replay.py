@@ -230,7 +230,10 @@ def render(data):
     def asset(path):
         return (ASSETS/path).read_text(encoding='utf8')
     html=asset('replay.html').replace('__YEAR__',str(int(data['year'])))
-    html=html.replace('__REPLAY_JS__',asset('replay.js'))
+    components=any(p.get('action') for p in data.get('annual',{}).get('pages',[]))
+    if components:
+        html=html.replace('</style>',asset('beats.css')+'</style>',1)
+    html=html.replace('__REPLAY_JS__',(asset('beats.js')+'\n' if components else '')+asset('replay.js'))
     for key,image in [('ENTER','enter.webp'),('REST','rest.webp')]:
         src='data:image/webp;base64,'+base64.b64encode((ASSETS/image).read_bytes()).decode('ascii')
         html=html.replace('__'+key+'_IMAGE__',src)
@@ -400,6 +403,9 @@ def main(argv=None):
     if a.compose:
         if not a.story.is_file():raise ValueError('缺少 story.json，请在私有工作目录按 story.seed.json 编排。')
         data=compose(a.compose,a.story)
+        if not a.check and (a.compose/'leads.json').exists():
+            import editor
+            editor.verify_review(a.compose,data)
         if a.check:
             custom=[s['by'] for s in data['scenes'] if s['style']=='stage']
             route=data.get('journey',{})

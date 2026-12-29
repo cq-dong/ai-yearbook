@@ -3,7 +3,40 @@ from collections import Counter,defaultdict
 from datetime import date,timedelta
 from statistics import median
 import json,re
-import dialogue,studio,journey
+import dialogue,studio,journey,beats
+
+def windows(users,f):
+    from calendar import monthrange
+    grouped=defaultdict(list)
+    for r in users:
+        grouped[int(r[4][5:7])].append(r)
+    first=date.fromisoformat(f['start'])
+    last=date.fromisoformat(f['end'])
+    out=[]
+    for m in sorted(grouped):
+        if m+1 not in grouped or (m==first.month and first.day>1):
+            continue
+        until=min(monthrange(first.year,m)[1],monthrange(first.year,m+1)[1])
+        if m+1==last.month:
+            until=min(until,last.day-1)
+        if until<7:
+            continue
+        sides=[]
+        for cur in (m,m+1):
+            rows=[r for r in grouped[cur] if int(r[4][8:10])<=until]
+            if not rows:
+                break
+            by_area=defaultdict(list)
+            for r in rows:
+                if r[3]:
+                    by_area[r[3]].append(r)
+            sides.append(dict(month=cur,total=len(rows),workspaces=[
+                dict(id=wid,N=len(seq),Days=len({r[4][:10] for r in seq}),
+                     Share=round(100*len(seq)/len(rows),1)) for wid,seq in sorted(by_area.items())]))
+        if len(sides)==2:
+            out.append(dict(key='window'+str(m),until=until,sides=sides))
+    return out
+
 
 def portrait(f,tabs):
     u=sorted((r for r in tabs if r[5].startswith('U')),key=lambda r:r[1])
@@ -70,6 +103,18 @@ def portrait(f,tabs):
                 add(key+'N',len(subset),'条');add(key+'Other',len(group)-len(subset),'条')
                 add(key+'Share',round(100*len(subset)/len(group),1),'%')
                 add(key+'Days',len(set(t[4][:10] for t in subset)),'天')
+    # Permit comparisons earlier in the year too. A shared day-of-month window
+    # removes calendar length differences but cannot establish complete collection.
+    guide['windows']=windows(u,f)
+    for period in guide['windows']:
+        for side in period['sides']:
+            tag=period['key']+'M'+str(side['month'])
+            add(tag+'N',side['total'],'条')
+            for p in side['workspaces']:
+                key=tag+'W'+str(p['id'])
+                for field,unit in [('N','条'),('Days','天'),('Share','%')]:
+                    add(key+field,p[field],unit)
+        add(period['key']+'Until',period['until'],'日')
     guide['values']=values;guide['units']=metrics
     guide['sources']=[t[0] for t in f['clients']]
     guide['phrases']=[t[0] for t in f['keys']]
@@ -175,6 +220,8 @@ def check_chapter(c,f,tabs,book,story,text,check_copy):
             if i>1:
                 local['gap'+str(i)]=round((ms-stamps[i-2])/1000)
                 local['minutes'+str(i)]=round((ms-stamps[i-2])/60000)
+        local['spanSeconds']=round((stamps[-1]-stamps[0])/1000)
+        local['spanMinutes']=round((stamps[-1]-stamps[0])/60000)
         if item.get('echo'):
             needle=text(item['echo'],22,'重复短句')
             if not ids[0].startswith('U') or style!='dialog' or len(needle)<3:raise ValueError('复读统计要从同一会话的用户要求开始。')
@@ -195,6 +242,8 @@ def check_chapter(c,f,tabs,book,story,text,check_copy):
                     or any(phrase not in r['quote'] for r in refs) or len({ix[k][0] for k in ids})<2):
                 raise ValueError('跨客户端复用需要同工作区、不同来源、助手在先、用户在后，并保留共同的连续原话。')
             page['relay']=phrase
+        beats.check_time(page['title'],stamps)
+        beats.attach(page,item,stamps,ids,ix,local)
         page['lines']=[]
         for row in item.get('lines',[]):
             label=text(expand(row.get('label')),16,'短标题')

@@ -38,6 +38,8 @@ def check():
         book=json.JSONDecoder().raw_decode(text.split('const bookData=',1)[1])[0]
         assert book['sample'] and book['total']==48
         assert sum(len(g['items']) for g in book['annual']['groups'])==20
+        assert {p['action'] for p in book['annual']['pages'] if p.get('action')}=={'timeline','reveal'}
+        assert 'reader-copy.json' not in text and 'notesDigest' not in text
         assert len(book['journey']['phases'])==5 and len(book['journey']['months'])==12
         assert not book['journey']['months'][1]['items']
         assert book['journey']['months'][4]['items'][0]['name']=='浇花提醒'

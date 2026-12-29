@@ -1,0 +1,34 @@
+.railset>.beat{position:relative;background:#22294b;color:#fffcf5;padding:4% 4.5% 3%;border-radius:21px;box-shadow:0 7px 0 #101633,0 14px 32px #0b103d20;overflow-wrap:anywhere}
+.beatHead,.beatMeta,.beatFoot,.beatPath{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.beatHead{padding:0 2% 3%;font-size:15px}
+.beatHead>span{font:600 13px var(--mono);letter-spacing:.11em;color:#9bece5}
+.beatScreen{background:#fff9e9;color:#192443;padding:5%;border-radius:13px;min-height:clamp(130px,19vh,208px);border:2px solid #101633}
+.beatMeta{font-size:clamp(12px,1.08vw,16px);color:#394282;margin-bottom:4%;line-height:1.35}
+.beatMeta time{white-space:nowrap;font-family:var(--mono)}
+.beatStamp{font-size:13px;color:#893706;font-weight:700;margin-bottom:5px}
+.beatQuote{font-size:clamp(16px,min(2.55vh,1.68vw),26px);font-weight:730;line-height:1.45;white-space:pre-wrap}
+.beatQuote.brief{font-size:clamp(24px,min(4.4vh,2.55vw),38px)}
+.beatCount{font:800 24px var(--mono);display:block;color:#b24713;margin-bottom:5px}
+.beatPath{position:relative;align-items:start;gap:0;padding-top:4px}
+.beatPath:before{content:'';height:2px;left:14%;right:14%;top:21px;position:absolute;background:#ffffff45}
+.beatPath button{flex:1;min-width:0;min-height:48px;position:relative;display:flex;align-items:center;flex-direction:column;gap:5px;padding:12px 0 4px;font-size:12px;line-height:1.23;color:#bfc7f9}
+.beatPath i{width:12px;height:12px;border-radius:50%;background:#7e8bc9;box-shadow:0 0 0 4px #22294b}
+.beatPath [aria-pressed=true]{color:#ffdf75}
+.beatPath [aria-pressed=true] i{background:#ffda55;outline:1.5px solid #ffda55;outline-offset:4px}
+.beatFoot{margin-top:6px}
+.beatFoot button{border-radius:12px;min-height:44px;min-width:44px;color:#fff;background:#ffffff1a;font-weight:700;font-size:23px}
+.beatFoot .beatGo{font-size:16px;flex:1;background:#ffda60;box-shadow:0 3px 0 #ce842b;color:#222649}
+.beatFoot button:disabled{opacity:.35}
+.beatFoot button:active{transform:translateY(2px)}
+.beatNote{margin-top:11px;color:#c1c9ec;text-align:center;font-size:12px}
+.beatRange{width:90%;margin:2px 5% -8px;height:32px;accent-color:#ffda60;touch-action:none;display:block}
+.beat.compare .beatPath{padding:0}.beat.compare .beatPath:before,.beat.compare .beatPath i{display:none}
+.beat.compare .beatPath button{min-height:32px;font-size:14px}
+@media(max-width:600px){.beatQuote{font-size:16px}.beatHead{font-size:14px}.beatScreen{min-height:135px}.beatFoot .beatGo{font-size:15px}}
+
+.beat.timeline .beatScreen{background:#101a32;color:#fbf9e9;box-shadow:inset 0 0 20px #0003}
+.beat.timeline .beatMeta{color:#95f4e8}.beat.timeline .beatStamp{color:#ffdd70}
+.beat.relay .beatScreen{background:#f3fffc;border-left:6px solid #57d8c4}
+.beat.reveal .beatScreen{border-radius:14px 14px 14px 2px;text-align:left}
+.beat.compare .beatScreen{background:repeating-linear-gradient(transparent 0 24px,#c39c5e21 24px 25px),#fff9e9}
+.beat.repeat .beatCount{font-size:clamp(24px,3.5vh,37px);letter-spacing:-.02em}

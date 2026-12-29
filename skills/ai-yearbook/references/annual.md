@@ -17,6 +17,8 @@ python3 scripts/dialogue.py "WORK" note 1 包尾十位码 U编号 "写入你阅�
 3. 先按[全年轨迹](journey.md)把每包的 U 编号放回对应月份。一个会话跨月就按发言时间拆开。看遍所有月份再决定阶段。按任务把笔记串起来。用 analysis.json 的 candidates 找回原始语境。reuse 是助手原话在另一个会话重新出现的候选，先确认上下文。echoes 是同一用户输入后多次出现重复措辞的候选。要分清助手反复发消息与工具实际执行。比较前后先看 comparison.json 中同工具、同任务类型、同为开场或同为追问的样本。该表跳过超长输入、重复长模板和明显粘贴内容，任务类型是词表近似，需读原话复核。facts.json 保留总体统计，分母可能不同。
 4. 找出最值得带走的三个判断。至少尝试找一条反例。时段不足时，可改成同月不同任务的对照。只有用户单方证据就讲用户的两次选择，无法判断回复效果时省去结论。不能根据话多推测加班，不能根据请求发布或 AI 自述宣称成功，不能把会话数量换算成窗口数量。保留用户真实口吻，敏感内容只做聚合。
 
+先读[选题与审稿](editor.md)。把选题库理解为备选线索。只有助手叙述时不能断定用户验收。
+
 ## 选题库
 
 每章可用一至数页。先给读者一个会好奇的发现，接着用一次来回或一次反差解释它。无证据时合并章节。让有趣的事和认真工作的片段交替出现。禁止为凑页数复制同一段文案。
@@ -40,7 +42,7 @@ python3 scripts/dialogue.py "WORK" note 1 包尾十位码 U编号 "写入你阅�
 
 复制 annual.seed.json 为 story.json，保留 snapshot 和 annual.archive。填入 edition.title。沿用封面色、图形、转场、配乐与排版。阅读核验由 notes 完成，edition.read 在 C 版保留空数组。可选的 portrait 字段见 [内置画像册](portraits.md)。teaser、outro、projects、voice、comments 的写法见 [编排约定](studio.md)。原有模块以初始 groups.items 为准，cover 首位，finish 末位。每个模块在 groups 的 items 中恰好出现一次。
 
-- annual.groups 为按顺序排列的章节。每章是 name 和 items。每个 items 条目对应一个页面 id。新增内容写入 annual.pages 并放入相应章节。没有固定总页数。若有旧式 scenes，按顺序用 scene1、scene2 引用，默认可以为空。不要自行重做视觉系统。确需专属动作时，仅在已有沙箱中制作一两处，并保留滑动跳过和原话。
+- annual.groups 为按顺序排列的章节。每章是 name 和 items。每个 items 条目对应一个页面 id。新增内容写入 annual.pages 并放入相应章节。没有固定总页数。短卡可按[内置动作表](editor.md)增加 action。特殊情况可按 studio.md 在 scenes 中写沙箱场景并用 scene1、scene2 引用。不要重做视觉系统。
 - 每个新增页有 id（小写英文开头）、style、by（短名）、title（不超过 23 字、两行）、body（不超过 78 字、四行）、refs，选填 detail（原话浮层补充口径，最多 136 字）、sameProject。用换行照顾中文节奏。refs 是按时间排列的一到五条引用，至少一条 U，格式为 {"id":"U8","quote":"连续原话"}。编号以本次全文为准。quote 最多 54 字，不跨行，不得含地址、链接、账号或隐私。
 - dialog 使用同一会话的用户和助手文字。pair、strip 可并置两三段真实引文。以上每页最多三条。选择 relay 时，填写一段至少十二字的共同原话，并设 sameProject 为 true，助手先，用户后，至少两个不同客户端，且每条引文均含原句。先语义核对任务确实被带到另一处。对话页可用 echo 核对同一任务内的重复语句，refs 顺序是用户输入、首条和末条匹配的助手回应，{{echoCount}} 只统计这轮内含该短语的 A 段数。
 - bars 和 letter 在 refs 以外再填 lines 数组，二至三项，含 label 和 detail。bars 每行还需 stat，必须是 analysis.json 中 values 的键名。单位应相同。letter 把总结写成两三句话，点开可查原文。正文数字用 {{指标键}}，日期、相邻秒差、约数分钟可用 {{date1}}、{{gap2}}、{{minutes2}}。原话不使用变量。
