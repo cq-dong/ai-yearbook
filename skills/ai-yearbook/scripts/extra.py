@@ -332,6 +332,8 @@ def _events_kimi(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
             part = dict(payload)
             if not isinstance(part.get("type"), str):
                 part["type"] = "text"
+            if not visible_message(part):
+                continue
             text = _content_text(part)
             event = _make_event(SOURCE_KIMI, session, "", timestamp, "assistant", text)
         else:
@@ -355,7 +357,7 @@ def _is_qwen_user_record(record: Dict[str, Any]) -> bool:
     return not (isinstance(subtype, str) and subtype in _QWEN_NON_USER_SUBTYPES)
 
 
-def _visible_message(obj: Dict[str, Any]) -> bool:
+def visible_message(obj: Dict[str, Any]) -> bool:
     return (not any(obj.get(k) for k in (
         "thought", "thinking", "synthetic", "ignored", "isMeta", "isSidechain",
         "isCompactSummary", "toolUseResult", "tool_calls", "toolCalls", "tool_call_id",
@@ -370,10 +372,10 @@ def _visible_message(obj: Dict[str, Any]) -> bool:
         and obj.get("status") in (None, "done", "completed", "success", "finished", "final"))
 
 
-def _message_text(content: Any) -> str:
+def message_text(content: Any) -> str:
     parts = content if isinstance(content, list) else [content]
     return _content_text([part for part in parts if isinstance(part, str) or (
-        isinstance(part, dict) and _visible_message(part)
+        isinstance(part, dict) and visible_message(part)
         and part.get("type") in (None, "text", "input_text", "output_text")
         and "role" not in part)])
 
@@ -388,9 +390,9 @@ def _events_qwen(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
 
         record_type = record.get("type")
         message = record.get("message")
-        if (not _visible_message(record)
+        if (not visible_message(record)
                 or (isinstance(message, dict) and (
-                    not _visible_message(message) or message.get("type") not in (None, "message", record_type)
+                    not visible_message(message) or message.get("type") not in (None, "message", record_type)
                     or (record_type == "user" and message.get("role") not in (None, "user"))))
                 or record.get("role") not in (None, record_type, "model" if record_type == "assistant" else "user")
                 or (record_type == "assistant" and record.get("subtype") not in (None, "", "final", "answer"))):
@@ -404,11 +406,11 @@ def _events_qwen(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
                 text = _clean_text(payload.get("displayText"))
             if not text:
                 if isinstance(message, dict):
-                    text = _message_text(message.get("parts"))
+                    text = message_text(message.get("parts"))
         elif record_type == "assistant":
             role = "assistant"
             if isinstance(message, dict) and message.get("role") in ("model", "assistant"):
-                text = _message_text(message.get("parts"))
+                text = message_text(message.get("parts"))
             else:
                 text = ""
         else:
@@ -499,7 +501,7 @@ def _events_work(source: str, path: Path, stats: Counter) -> Iterator[Dict[str, 
                 or row.get("type") not in (None, "message", role)
                 or row.get("role", role) not in (role, msg.get("role"))
                 or (_session_id(row) and _session_id(msg) and _session_id(row) != _session_id(msg))
-                or any(not _visible_message(obj)
+                or any(not visible_message(obj)
                        or obj.get("subtype") not in (None, "", "final", "answer", "text")
                        or obj.get("provenance") not in (None, "", "real_user" if role == "user" else "model")
                        for obj in (row, msg))
@@ -516,7 +518,7 @@ def _events_work(source: str, path: Path, stats: Counter) -> Iterator[Dict[str, 
         except (TypeError, ValueError, OverflowError, OSError):
             stats["invalid_time"] += 1
             continue
-        text = _message_text(msg.get("content", msg.get("parts", msg.get("text"))))
+        text = message_text(msg.get("content", msg.get("parts", msg.get("text"))))
         payload = row.get("systemPayload")
         if source == SOURCE_QWEN_WORK and role == "user" and isinstance(payload, dict):
             text = _clean_text(payload.get("displayText")) or text
@@ -555,6 +557,8 @@ def _events_copilot(path: Path, stats: Counter) -> Iterator[Dict[str, Any]]:
             role = "user"
             text = _clean_text(data.get("content"))
         elif event_type == "assistant.message":
+            if not visible_message(data):
+                continue
             role = "assistant"
             text = _clean_text(data.get("content"))
         else:
@@ -615,7 +619,12 @@ def _events_tree_session(
         if timestamp is None:
             stats["skipped_no_timestamp"] += 1
             continue
-        text = _content_text(message.get("content"))
+        if role == "assistant":
+            if not visible_message(message):
+                continue
+            text = message_text(message.get("content"))
+        else:
+            text = _content_text(message.get("content"))
         event = _make_event(
             source,
             session or path.stem,

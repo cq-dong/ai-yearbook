@@ -6,7 +6,9 @@
 
 **你对 AI 说过那么多次「再短点」。它真删到只剩一个字，你又反悔了。**
 
-把散落在不同 AI 助手里的对话，做成一本能翻、能玩、能听的中文年度回放。
+**只装一次，把本机各个编程 Harness 的可读会话合成一份年度回放。**
+
+在 Codex 里起的头，在 Claude Code 里改的稿，在 WorkBuddy 里追问的那一句，终于能放在一起看了。
 
 戴上耳机，点「开启回放」。两分钟的原创纯音乐《再按一次回车》从第一声钢琴陪你翻起。
 
@@ -47,26 +49,41 @@
 
 **演示用的是 48 条虚构输入和 8 条助手回复。** [看它读了什么](examples/rooftop/conversations.jsonl) · [看它怎么编排](examples/rooftop/story.json) · [下载离线演示](https://github.com/cq-dong/ai-yearbook/releases/latest/download/rooftop.html)
 
-## 让你的助手做一份
+## 一台电脑，一份年报
 
-在能读取本地文件、运行 Python 的编程助手里，复制下面这段话。想看往年，把「今年」换成具体年份。
+选一个能读本地文件、运行 Python 的助手，交给它下面这段话就行。**你用哪个助手启动，都会扫描同一批本机来源。** 例如从 Codex 启动，也会查找 Claude Code、OpenCode、DeepSeek Harness、WorkBuddy、豆包工作和千问等留下的记录。其他助手无需安装这个 Skill。
 
 ```text
-请从 https://github.com/cq-dong/ai-yearbook 读取 skills/ai-yearbook/SKILL.md，
-按它的流程给我做一份今年的 AI 年度回放。先只扫描来源，告诉我能读到哪些记录。
-我确认范围后，再分批读可用的双方对话，做完整 C 版。
-找一句最像我的口头禅、一次我改变主意的来回、一条换了项目也没变的要求。
-给我可以离线打开的 HTML。不要发布我的原话或报告。
+请从 https://github.com/cq-dong/ai-yearbook 获取 skills/ai-yearbook 整个目录，按 SKILL.md 执行。
+扫描这台电脑所有支持的编程 Harness，合并今年可读的会话，做一份完整的 C 版年报。
+分批读对话，找出每段时间我在忙什么，同一件事怎么在不同助手之间接力，
+还有哪些提问习惯变了。告诉我哪些来源只有提问，哪些记录没能读到。
+生成一份可离线打开的 HTML，留在本机，不公开我的原话和报告。
 ```
 
+想先看范围，可以先只说「扫描本机有哪些会话来源，先别读正文」。想回看往年，把「今年」换成具体年份。
+
+### 一次扫描会找哪些会话？
+
+| 本机 Harness 和编辑器 | 合并到年报里的内容 |
+|---|---|
+| Codex、Claude Code、OpenCode、DeepSeek Harness、WorkBuddy、QoderWork | 已用实际本地记录验证过部分格式。支持提问与可见回复。 |
+| Qoder、CodeBuddy、MiniMax Code、Gemini CLI、Qwen Code、Kimi CLI、GitHub Copilot CLI、Pi、OpenClaw | 尝试读取各自保存的本地对话。通过兼容格式或虚构样本验证。 |
+| Cursor、VS Code Copilot、Cline、Roo Code | 查找编辑器本地聊天库与任务文件。通过虚构样本验证。 |
+| 豆包工作、千问工作台（QwenWork） | 一起扫描。实验性支持，已用虚构样本验证，格式不同可补充本人导出。 |
+
+同一条时间线里保留来源名称，方便比较分工和查回原话。一个项目换了助手，只有对话里有交接证据才会把两段故事连起来。工作台和命令行工具也会保留各自的名称，例如千问工作台和 Qwen Code。
+
+**能找到文件和能读到对话是两步。** 完整版会列出每个来源实际保留的用户输入、会话数和其中有可见回复的会话数。只有提问也能参与分析。已删除的历史、只存在云端的会话以及尚未兼容的格式可能缺失。脚本不会登录账号补抓。
+
+[本地路径与验证范围](skills/ai-yearbook/references/local.md) · [编辑器](skills/ai-yearbook/references/editors.md) · [更多 CLI](skills/ai-yearbook/references/extra.md) · [补充导出文件](skills/ai-yearbook/references/work-clients.md) · [自建客户端与 API](docs/integrations.md)
+
 <details>
-<summary><strong>不方便访问 GitHub？下载 ZIP，手动放进客户端。</strong></summary>
+<summary><strong>可选安装方式 · 只给负责生成年报的助手装一次</strong></summary>
 
-下载 [ai-yearbook.zip](https://github.com/cq-dong/ai-yearbook/releases/latest/download/ai-yearbook.zip)，解压后把内含的整个 `ai-yearbook` 目录复制到下表的父目录。确认最终路径以 `ai-yearbook/SKILL.md` 结尾。也可以直接把解压后的路径交给助手。
+下载 [ai-yearbook.zip](https://github.com/cq-dong/ai-yearbook/releases/latest/download/ai-yearbook.zip)，解压后直接让助手读取里面的 `ai-yearbook/SKILL.md`。也可以把整个文件夹放进常用助手的技能目录。
 
-</details>
-
-### 安装到常用客户端
+习惯命令行的话，以下示例把 Skill 装到 Codex 可发现的位置。
 
 ```sh
 git clone --depth 1 https://github.com/cq-dong/ai-yearbook.git
@@ -74,36 +91,19 @@ cd ai-yearbook
 python3 tools/install.py --target codex
 ```
 
-最后一行按需要选一个目标。安装器只复制白名单内的文件，不读取历史，不覆盖已安装版本。可加 `--dry-run` 预览目录。Windows 可将 `python3` 换为 `py -3`。
+`--target` 只决定文件复制到哪里。安装器提供四个目录快捷方式，也可用 `--into "/你的/skills目录"`。选一个即可。
 
-| 客户端 | 安装参数 | 默认父目录 | 新会话里怎么说 |
-|---|---|---|---|
-| [Codex](https://developers.openai.com/codex/skills/) | `--target codex` | `~/.agents/skills/` | `用 $ai-yearbook 做今年的回放` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `--target claude` | `~/.claude/skills/` | `/ai-yearbook` |
-| [OpenCode](https://opencode.ai/docs/skills/) | `--target opencode` | `~/.config/opencode/skills/` | `加载 ai-yearbook，做我的年度回放` |
-| [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills) | `--target dsh` | `~/.dsh/skills/` | `请使用 ai-yearbook 回顾这一年` |
+- [Codex](https://developers.openai.com/codex/skills/) 用 `codex`，默认放在 `~/.agents/skills/`。
+- [Claude Code](https://code.claude.com/docs/en/skills) 用 `claude`，默认放在 `~/.claude/skills/`。
+- [OpenCode](https://opencode.ai/docs/skills/) 用 `opencode`，默认放在 `~/.config/opencode/skills/`。
+- [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/reference/subsystems/skills) 用 `dsh`，默认放在 `~/.dsh/skills/`。
 
-有些客户端会同时发现共享目录。已能找到时无需重复安装。自定义路径可用 `python3 tools/install.py --into "/你的/skills目录"`。使用自建助手、OpenAI 兼容接口或 OpenAPI 应用，可按 [JSONL 接入示例](docs/integrations.md) 导入自己的历史。
+安装阶段不读历史，也不会覆盖已有目录。加 `--dry-run` 可先预览。Windows 可将 `python3` 换成 `py -3`。安装后在新会话里说「用 ai-yearbook 汇总本机各个编程助手的会话，做今年的回放」。
+
+</details>
 
 > [!IMPORTANT]
-> **本地统计与模型阅读有不同的隐私边界。** Python 采集和渲染脚本在本地运行。完整回放需要当前助手阅读经规则脱敏的正文，使用云模型时文本可能进入其服务。脱敏会有遗漏。工作目录和完整 HTML 请留给自己，分享前检查海报。可先选一份备份，或只用不调用模型的统计模式。[隐私说明](PRIVACY.md)
-
-## 白天在 WorkBuddy 改稿，晚上又去千问追问？
-
-你可以在一个助手里做整本年报。它会把不同来源的会话放在同一条时间线上。只有找得到原话的地方，才会讲你如何把一件事交给下一位助手。
-
-| 对话来自哪里 | 能读什么 | 验证范围 |
-|---|---|---|
-| WorkBuddy | 本机项目会话、指定导出的双方文字 | 本机日志实测，导入用虚构样本测试 |
-| 豆包工作 | 尝试识别工作区会话，也可指定 JSON / JSONL | 实验性，虚构样本测试 |
-| 千问工作台（QwenWork） | 尝试识别本地聊天文件，也可指定 JSON / JSONL | 实验性，虚构样本测试 |
-| Qwen Code | 新旧聊天目录中的提问与可见回复，单独统计 | 虚构样本测试 |
-
-**试试直接这样说**
-
-> 用 ai-yearbook 先看看这台电脑能读到哪些助手。把我指定的豆包工作、千问导出和本机记录一起做成年报。挑一次我让 AI 重来的经历，翻回当时的原话。没有的记录告诉我，别帮我编。
-
-[导出格式、合并命令与覆盖限制](skills/ai-yearbook/references/work-clients.md) · [更多客户端](skills/ai-yearbook/references/local.md)
+> Python 在本机采集和渲染。制作完整回放时，助手会阅读经过规则脱敏的对话。使用云模型时文本可能进入其服务，脱敏也会有遗漏。工作目录和完整 HTML 请留给自己，分享前检查海报。可以只用指定备份，或选择不调用模型的统计模式。[隐私说明](PRIVACY.md)
 
 ## 三月忙着画原型，七月怎么开始测录音了？
 

@@ -51,4 +51,4 @@ python3 scripts/dialogue.py "WORK" note 1 包尾十位码 U编号 "写入你阅�
 {"id":"draft","style":"dialog","by":"改主意的瞬间","title":"这次换你\n来挑颜色","body":"你留下底色，只改了标题。","refs":[{"id":"A2","quote":"要不要换掉底色？"},{"id":"U3","quote":"底色留着，只改标题"}]}
 ```
 
-完整模式目前可从 Codex、Claude Code、DeepSeek Harness、WorkBuddy、CodeBuddy、Qoder 系列、MiniMax Code、OpenCode、Qwen Code 的受支持本地格式提取双方文字。豆包工作、千问工作台有实验性本地读取及显式文件导入，见[工作助手](work-clients.md)。其他客户端及云端导出可能只有用户侧。历史过旧、时间戳缺失和格式差异都可能造成缺口。对外报告实际覆盖边界。统计 ZIP 与短摘录流程仍可独立工作。
+完整模式统一读取[本地来源表](local.md)中支持的提问和可见助手正文。检查 dialogue/index.json 中每个来源的 coverage。user 为用户输入数，sessions 为有输入的会话数，paired 为其中至少有一段可见助手正文的会话数。answers 是回复段数，progress 单列。部分导出、缺少时间戳或旧格式可能只有用户侧。没有配对的会话照样参与用户侧分析。扫描到的文件数与有效会话数不能混用。

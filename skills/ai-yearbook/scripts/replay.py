@@ -465,6 +465,8 @@ def main(argv=None):
                 require_journey=annual.register(a.prepare,f,tabs,info)
                 save_file(a.prepare/'continuous.json',json.dumps(dict(openLengths=f['openLengths'],full=info,requireJourney=require_journey),ensure_ascii=False))
                 print('C 版全文另存于 dialogue，与上方短摘录分开。分包',len(info['parts']),'覆盖',info['messages'],'配对会话',info['paired'],'读取异常',info['errors'])
+                for source,line in sorted(info['coverage'].items()):
+                    print(f"{source} · 用户输入 {line['user']} 条 · 有可见回复的会话 {line['paired']}/{line['sessions']}")
                 if info['errors']:return 3
             return 3 if bad else 0
         if a.demo:

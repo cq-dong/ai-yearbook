@@ -1,6 +1,6 @@
 ---
 name: ai-yearbook
-description: 根据本人本地 AI 会话（含 WorkBuddy、豆包工作、千问工作台和 Qwen Code 等）、备份或授权的导出包生成中文 AI 年度报告、编程助手 Wrapped、AI 使用回顾。逐包读对话，逐月还原工作重心、表达习惯与协作变化，制作带配乐和分享海报的 C 版年报，交付可离线翻页的单文件 HTML。也支持只扫描、统计或演示。
+description: 根据本机各编程 Harness 的会话、本人备份或授权导出生成中文 AI 年度报告、编程助手 Wrapped、AI 使用回顾。逐包读对话，逐月还原工作重心、表达习惯与协作变化，制作带配乐和分享海报的 C 版年报，交付可离线翻页的单文件 HTML。也支持只扫描、统计或演示。
 ---
 
 # 我和 AI 的这一年
@@ -11,12 +11,14 @@ description: 根据本人本地 AI 会话（含 WorkBuddy、豆包工作、千�
 
 默认使用[内置画像册](references/portraits.md)。18 张本地插画覆盖不同使用方式，每人按实际记录选 2 至 8 张。无需生图工具、外部图片或 API。可在 brief.json 的 portraitChoices 中选择最符合故事的首张画像。公开称号、配文和统计与插画同时切换。核对离线状态下「画像册」、切换与海报下载。用户只想预览素材时打开 [图鉴](assets/portraits/index.html)。
 
-## 在不同宿主中使用
+## 一个入口，合并本机各个 Harness
 
-可从 Codex、Claude Code、OpenCode、DeepSeek Harness 或其他有本地文件和命令权限的智能体调用。读到本文件后，先定位它所在的技能目录，不能假设当前项目就是技能目录。只安装时停止在安装结果，不自动读取历史。用户请求先确认范围时，只执行 --scan 并等待回复。
-自建 API 助手的双方对话可用 `--transcript "/path/to/history.jsonl"` 作为独立输入。每行是带 session_id、role、timestamp、content 的 JSON，时间带时区，正文为纯文本。仅识别 user 和 assistant。默认只读指定文件，可重复传入。
+每次默认生成一份合并年报。只需一个能读取本地文件并运行 Python 的助手。安装位置、当前助手和当前项目目录都不限定采集范围。先定位本文件所在的技能目录。只安装时不扫描。用户要求先确认范围时只执行 --scan 并等待。
 
-涉及 WorkBuddy、豆包工作、千问工作台或 Qwen Code，先看[工作助手接入](references/work-clients.md)。区分品牌、宿主与记录来源。先盘点，再核实实际保留的输入和双方文字。工作台兼容性属于实验性。找不到时告知用户可用本人导出，明确要求合并才加 --with-local。未读到的来源不分配角色、不创作故事。
+- 默认用同一组参数扫描并准备当前用户主目录中的所有受支持记录。不要按客户端分别生成，不要只选当前助手，也不要把安装参数 --target 当成数据筛选条件。用户指定来源、备份或年份时遵守其范围。
+- 所有来源共同去重并进入同一份快照。先按年、月、工作内容分析，再比较 Harness 分工。保留来源和会话边界，相同会话编号不能跨来源配对。跨助手接力要有可回查的交接证据。
+- --scan 列出候选文件。准备后核对实际保留记录和 dialogue/index.json 的 coverage。按来源交代用户输入、会话总数和有可见回复的会话数。缺回复仍分析提问，不编造助手的动作。遇到实验性格式或缺少本机文件，参照[路径与覆盖](references/local.md)和[导入说明](references/work-clients.md)。
+- 自建助手可用 --transcript "/path/to/history.jsonl" 指定双方记录。每行含 session_id、role、带时区的 timestamp 和纯文本 content，角色仅 user 或 assistant。可重复传入。默认只读指定文件，明确要求合并本机时加 --with-local。
 
 ## 先划清输入范围
 

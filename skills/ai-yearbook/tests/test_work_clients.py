@@ -147,5 +147,69 @@ class WorkClients(unittest.TestCase):
         self.assertEqual(stats["events"], 2)
 
 
+class SingleRun(unittest.TestCase):
+    def test_default_scan_and_full_read_from_one_home(self):
+        from unittest.mock import patch
+        import os
+        with tempfile.TemporaryDirectory() as td:
+            home=Path(td).resolve()/'home'
+            out=home.parent/'report'
+            def save(path,rows):
+                p=home/path
+                p.parent.mkdir(parents=True,exist_ok=True)
+                payload=json.dumps(rows) if p.suffix=='.json' else '\n'.join(map(json.dumps,rows))
+                p.write_text(payload,encoding='utf8')
+            names=[]
+            def pair(label):
+                names.append(label)
+                return [dict(role=role,content=label+line,timestamp=1735800000+len(names)*20+i)
+                        for i,(role,line) in enumerate([('user','给窗口换色'),('assistant','试试绿色')])]
+            for label,folder in [('Claude Code','.claude'),('QoderWork','.qoderwork')]:
+                save(folder+'/projects/desk/s.jsonl',[dict(type=r['role'],sessionId='s',timestamp=r['timestamp'],message=r)
+                                                       for r in pair(label)])
+            save('.workbuddy/projects/desk/s.jsonl',[dict(type='message',**r) for r in pair('WorkBuddy')])
+            g=pair('Gemini CLI')
+            save('.gemini/tmp/desk/chats/session-a.json',dict(sessionId='s',messages=[
+                dict(g[0],type='user'),dict(type='gemini',timestamp=g[1]['timestamp'],
+                thoughts=['never show'],content=[dict(text='never show',thought=True),dict(text=g[1]['content'])])]))
+            for label,folder in [('Pi','.pi/agent/sessions'),('OpenClaw','.openclaw/agents/desk/sessions')]:
+                save(folder+'/s.jsonl',[dict(type='message',timestamp=r['timestamp'],message=r) for r in pair(label)])
+            save('.kimi/sessions/s/wire.jsonl',[dict(timestamp=r['timestamp'],message=dict(type=kind,payload={key:r['content']}))
+                 for r,kind,key in zip(pair('Kimi CLI'),('TurnBegin','TextPart'),('user_input','text'))])
+            save('.copilot/session-state/s/events.jsonl',[dict(type=r['role']+'.message',timestamp=r['timestamp'],
+                 data=dict(content=r['content'])) for r in pair('GitHub Copilot CLI')])
+            for label,folder in [('Cline','saoudrizwan.claude-dev'),('Roo Code','rooveterinaryinc.roo-cline')]:
+                save('.config/Code/User/globalStorage/'+folder+'/tasks/s/api_conversation_history.json',
+                     [dict(r,ts=r['timestamp']*1000) for r in pair(label)])
+            save('.qwenworkcn/chats/s.json',pair('千问工作台'))
+            save('.doubao/chats/20250102/s/chat.jsonl',pair('豆包工作'))
+            save('.qwen/projects/desk/chats/s.jsonl',[dict(type=r['role'],timestamp=r['timestamp'],sessionId='s',
+                 message=dict(role=r['role'],parts=[dict(text=r['content'])])) for r in pair('Qwen Code')])
+            u,a=pair('Codex')
+            save('.codex/sessions/rollout-s.jsonl',[dict(type='session_meta',payload=dict(id='s'))]+[
+                 dict(type='response_item',timestamp=r['timestamp'],payload=dict(type='message',role=r['role'],
+                      content=[dict(type=kind,text=r['content'])])) for r,kind in [(u,'input_text'),(a,'output_text')]])
+            u,a=pair('DeepSeek Harness')
+            save('.dsh/sessions/s/session.v4.jsonl',[dict(type='session',id='s',delegationDepth=0),
+                 dict(type='user/message',time=u['timestamp'],data=dict(content=u['content'])),
+                 dict(type='assistant/message',time=a['timestamp'],data=dict(message=a))])
+            u,a=pair('OpenCode')
+            for r,k in [(u,'ask'),(a,'answer')]:
+                save('.local/share/opencode/storage/message/s/'+k+'.json',dict(role=r['role'],sessionID='s',id=k,time=dict(created=r['timestamp']*1000)))
+                save('.local/share/opencode/storage/part/'+k+'/a.json',dict(type='text',text=r['content']))
+            log=io.StringIO()
+            with patch.object(Path,'home',return_value=home),patch.dict(os.environ,{},clear=True),contextlib.redirect_stdout(log):
+                self.assertEqual(replay.main(['--year','2025','--tz','UTC','--prepare',str(out),'--full-read']),0,log.getvalue())
+            idx=json.loads((out/'dialogue/index.json').read_bytes())
+            self.assertEqual(set(idx['coverage']),set(names))
+            for name,counts in idx['coverage'].items():
+                self.assertEqual(counts,dict(sessions=1,paired=1,user=1,answers=1,progress=0),name)
+            rows=dialogue.unpack(out,idx)
+            self.assertEqual(len({r[0] for r in rows}),len(names))
+            self.assertEqual(len(rows),2*len(names))
+            self.assertNotIn('never show',str(rows))
+            self.assertNotIn('试试绿色',log.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

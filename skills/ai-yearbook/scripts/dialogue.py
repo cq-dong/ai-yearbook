@@ -2,7 +2,7 @@
 import collections, hashlib, json, re, sqlite3
 from contextlib import closing
 from pathlib import Path
-import local, excerpts, transcript, extra
+import local, excerpts, transcript, extra, editors, yearbook
 from features import when
 
 # Prefer withholding an entire sensitive line, even when it mixes prose and inline credentials.
@@ -56,8 +56,16 @@ def opencode(p):
                 d=json.loads(raw)
                 yield sid,t,visible(pieces) or visible(d.get('content') or d.get('text')),'answer'
 
-SUPPORTED=set((local.CODEX,local.DSH,local.OPEN,local.MINI)+local.CL+local.WB)
+SUPPORTED=set(local.PATTERNS)
 def assistants(src,p,allowed,errors):
+    if src==local.GEMINI:
+        for session,msg in local.gemini_messages(p,errors):
+            if msg.get('type') not in ('gemini','assistant','model') or not extra.visible_message(msg):
+                continue
+            # Only the visible content field. Ignore thoughts, tool calls and metadata.
+            body=extra.message_text(msg.get('content'))
+            if body:yield session,msg.get('timestamp'),body,'answer'
+        return
     if src==local.OPEN:
         yield from opencode(p)
         return
@@ -96,15 +104,16 @@ def assistants(src,p,allowed,errors):
                 yield a.get('sessionId') or sid,d.get('timestamp') or ts,visible(d.get('content')),'answer'
     if not got:yield from fallback
 
-def extra_replies(src, path, errors):
+def normalized_replies(adapter, src, path, errors):
     # The first pass already audits all rows. Only read failures belong in
     # C edition errors, which otherwise turn a successful prepare into exit 3.
     audit=collections.Counter()
-    name=extra.DIALOGUE_NAMES[src]
-    for row in extra.events(src,path,audit):
+    name=yearbook.trusted(src)
+    for row in adapter.events(src,path,audit):
         if row['role']=='assistant':
-            yield name,row['session'],row['ts'],row['text'],'answer',row['mid']
-    for reason in ('unreadable_files','file_limit','malformed'):
+            yield yearbook.trusted(row['source']),row['session'],row['ts'],row['text'],'answer',row['mid']
+    for reason in ('unreadable_files','file_limit','malformed','read_error','permission_error',
+                   'sqlite_error','malformed_json','malformed_jsonl','malformed_update'):
         if audit[reason]:errors[name+'_'+reason]+=audit[reason]
 
 def read_stream(files,active,zone,year,until,onreply):
@@ -113,8 +122,8 @@ def read_stream(files,active,zone,year,until,onreply):
     seen_ids=set()
     for s,p,m in files:
         try:
-            if m is extra and s in extra.DIALOGUE_NAMES:
-                stream=extra_replies(s,p,errors)
+            if m in (extra,editors):
+                stream=normalized_replies(m,s,p,errors)
             elif m is transcript:
                 stream=((*r,'') for r in transcript.replies(p,scoped=True))
             elif m is local and s in SUPPORTED:
@@ -189,6 +198,13 @@ def packets(folder,tabs,errors,limit=36500):
     end()
     dump(base/'messages.jsonl',''.join(rows))
     stats=dict(messages=dict(totals),sessions=len(order),paired=sum(1 for group in sessions.values() if any(x[5][0]=='A' for x in group)),errors=errors,archive=checksum(''.join(rows)),parts=index)
+    coverage=collections.defaultdict(collections.Counter)
+    for group in sessions.values():
+        summary=coverage[group[0][2]]
+        roles=collections.Counter(r[5][0] for r in group)
+        summary.update(sessions=1,paired=int(roles['A']>0),user=roles['U'],
+                       answers=roles['A'],progress=roles['P'])
+    stats['coverage']=dict(coverage)
     dump(base/'index.json',encode(stats))
     return stats
 

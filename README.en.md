@@ -8,7 +8,7 @@
 
 ## Try it
 
-Clone this repository, choose one client, then start a new session.
+Install once in any local assistant that can read files and run Python. By default one run combines the supported local histories it can read into a single timeline. For example, starting in Codex also includes available Claude Code, OpenCode, WorkBuddy and other [supported histories](skills/ai-yearbook/references/local.md). Each conversation keeps its source label.
 
 ```sh
 git clone --depth 1 https://github.com/cq-dong/ai-yearbook.git
@@ -16,9 +16,9 @@ cd ai-yearbook
 python3 tools/install.py --target codex
 ```
 
-Targets are `codex`, `claude`, `opencode`, and `dsh` for DeepSeek Harness. Alternatively, extract the release ZIP and put its inner `ai-yearbook` folder in your client's skills directory. The installer refuses to overwrite existing folders.
+The install target only sets a destination folder. The available shortcuts are `codex`, `claude`, `opencode`, and `dsh` for DeepSeek Harness. Alternatively, extract the release ZIP and put its inner `ai-yearbook` folder in your client's skills directory. The installer refuses to overwrite existing folders.
 
-> Use the ai-yearbook skill. First show me which sources are available. After I confirm scope, read both sides of the available conversations in batches. Look for how my requests changed, what work I delegated, and a decision I kept for myself. Save a private HTML replay. Do not publish it.
+> Use the ai-yearbook skill. Scan all supported local harnesses, read the available conversations in batches, and build one yearbook. Tell me where replies are missing. Look for how my requests changed, what work I delegated, and a decision I kept for myself. Save a private HTML replay. Do not publish it.
 
 The included interface and narrative prompts are in Chinese. A capable agent can write its own captions. The built-in styles, 18 illustrations and soundtrack work without image generation, a CDN, or a separate model key. Windows users can substitute `py -3` for `python3`.
 

@@ -222,7 +222,7 @@ def chats(src, p, stats):
         yield event(src, sid, a.get('uuid') or a.get('message_id') or a.get('id'), d.get('timestamp') or a.get('timestamp'), s, a.get('cwd', ''))
 
 
-def gemini(p, stats):
+def gemini_messages(p, stats):
     if p.suffix == '.json':
         d = json.loads(p.read_bytes())
         rows = d.get('messages', []) if isinstance(d, dict) else d
@@ -234,9 +234,13 @@ def gemini(p, stats):
         if not isinstance(a, dict):
             continue
         sid = a.get('sessionId') or sid
-        if a.get('type') != 'user':
-            continue
-        yield event(GEMINI, sid or p.stem, a.get('id'), a.get('timestamp'), txt(a.get('content')), p.parent.parent.name)
+        yield sid or p.stem, a
+
+
+def gemini(p, stats):
+    for sid, a in gemini_messages(p, stats):
+        if a.get('type') == 'user':
+            yield event(GEMINI, sid, a.get('id'), a.get('timestamp'), txt(a.get('content')), p.parent.parent.name)
 
 
 def opencode(p, stats):

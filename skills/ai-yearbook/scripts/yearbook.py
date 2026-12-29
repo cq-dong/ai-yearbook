@@ -199,6 +199,14 @@ def simulate(year, zone):
 
 def build(args, files, stats):
     c = sqlite3.connect(':memory:')
+    try:
+        return _populate(c, args, files, stats)
+    except BaseException:
+        c.close()
+        raise
+
+
+def _populate(c, args, files, stats):
     c.row_factory = sqlite3.Row
     c.executescript((ROOT/'sql/schema.sql').read_text(encoding='utf8'))
     zone = tzarg(args.tz)
