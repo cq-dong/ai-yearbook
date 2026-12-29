@@ -3,7 +3,7 @@ from collections import Counter,defaultdict
 from datetime import date,timedelta
 from statistics import median
 import json,re
-import dialogue,studio
+import dialogue,studio,journey
 
 def portrait(f,tabs):
     u=sorted((r for r in tabs if r[5].startswith('U')),key=lambda r:r[1])
@@ -128,10 +128,17 @@ def echoes(tabs):
 def register(folder,f,tabs,report):
     f['full']=report
     guide=portrait(f,tabs)
-    dialogue.dump(folder/'annual.seed.json',json.dumps(seed(f,report),ensure_ascii=False,indent=2))
+    draft = seed(f,report)
+    route = journey.seed(tabs)
+    if route:
+        draft['annual']['journey'] = route
+        items = draft['annual']['groups'][0]['items']
+        items.insert(items.index('projects') if 'projects' in items else 1,'journey')
+    dialogue.dump(folder/'work-months.json',json.dumps(journey.prepare(tabs),ensure_ascii=False,indent=1))
+    dialogue.dump(folder/'annual.seed.json',json.dumps(draft,ensure_ascii=False,indent=2))
     dialogue.dump(folder/'comparison.json',json.dumps(periods(sorted((r for r in tabs if r[5][0]=='U'),key=lambda r:r[1])),ensure_ascii=False,indent=1))
     dialogue.dump(folder/'analysis.json',json.dumps(guide,ensure_ascii=False,indent=1))
-    return guide
+    return route is not None
 
 def check_chapter(c,f,tabs,book,story,text,check_copy):
     if not isinstance(c,dict) or c.get('archive')!=f['full']['archive']:raise ValueError('C 版须绑定本次完整阅读清单 archive。')
@@ -203,6 +210,8 @@ def check_chapter(c,f,tabs,book,story,text,check_copy):
         if style=='bars' and len(set(x['unit'] for x in page['lines']))!=1:raise ValueError('同页仅比较同一单位')
         if item.get('detail'):page['detail']=text(expand(item['detail']),136,'附注',4)
         deck[key]=page;available.add(key)
+    journey.insert(c,available,tabs,book,text,studio.expand,f.get('requireJourney',False))
+    if 'journey' in c:journey.check_private(story,tabs)
     sections=[];order=[]
     for group in c['groups']:
         title=text(group.get('name'),16,'章名');items=group.get('items')
@@ -215,6 +224,7 @@ def check_chapter(c,f,tabs,book,story,text,check_copy):
     if not deck or not any(p['style'] in ('dialog','strip','pair','letter') for p in deck.values()):
         raise ValueError('C 版至少做一页有原话的独立观察。')
     book['annual']=dict(pages=list(deck.values()),groups=sections)
+    journey.expand_groups(book)
     book['method']=('可读记录按会话顺序分成 %s 包。用户输入 %s 条，助手文字 %s 段，另有明确标为进度的发言 %s 段。'
         '其中 %s 个会话留有可配对的助手正文。用户侧统计不计助手消息。原文按段脱敏、选引，不含隐藏推理、工具输出和附件本体。'
         '阅读笔记可核对批次，无法证明理解无误。'%(

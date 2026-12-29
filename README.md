@@ -105,6 +105,14 @@ python3 tools/install.py --target codex
 
 [导出格式、合并命令与覆盖限制](skills/ai-yearbook/references/work-clients.md) · [更多客户端](skills/ai-yearbook/references/local.md)
 
+## 三月忙着画原型，七月怎么开始测录音了？
+
+翻开「这一年在忙什么」，先看几段有来龙去脉的经历，再点月份回到当时的对话。同一个项目从设计走到试用、两个项目一起推进、搁了一阵又捡起来，都可以出现在同一本年报里。
+
+在[屋顶影院演示](https://cq-dong.github.io/ai-yearbook/)里，试着点开「逐月回看」。五月聊的竟然是浇花。切到六月，才知道屋顶下雨时，怎么写通知才能让邻居少跑一趟。
+
+完整 C 版会把每个月的例子和当时的提问对上。月历里的占比按用户输入计算，不能拿来当工时。没有记录的月份留白。只读到一个月时，不推断全年变化。[查看分析流程](skills/ai-yearbook/references/journey.md)
+
 ## 你会翻到什么？
 
 | 一年里的线索 | 回放怎么讲 |

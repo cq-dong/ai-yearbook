@@ -339,6 +339,7 @@ def compose(folder,story):
         if (folder/'continuous.json').is_file():
             manifest=json.loads((folder/'continuous.json').read_bytes())
             f['full']=manifest['full'];f['openLengths']=manifest['openLengths']
+            f['requireJourney']=bool(manifest.get('requireJourney'))
         if not f.get('full') or 'edition' not in plan:raise ValueError('C 版需要 --full-read 和 edition。')
         tabs=dialogue.unpack(folder,f['full'],require=True)
         users=dialogue.all_users(tabs)
@@ -401,7 +402,14 @@ def main(argv=None):
         data=compose(a.compose,a.story)
         if a.check:
             custom=[s['by'] for s in data['scenes'] if s['style']=='stage']
-            print(json.dumps(dict(mode='C' if data.get('annual') else 'v7' if custom else 'classic',pages=sum(len(g['items']) for g in data.get('annual',{}).get('groups',[])),stages=custom,scenes=len(data['scenes']),matched_sources=(data.get('comparison') or {}).get('matched'),formal_checks='结构、分批索引、指标、引文。另需浏览器核对行为和语义。'),ensure_ascii=False))
+            route=data.get('journey',{})
+            print(json.dumps(dict(
+                mode='C' if data.get('annual') else 'v7' if custom else 'classic',
+                pages=sum(len(g['items']) for g in data.get('annual',{}).get('groups',[])),
+                stages=custom,scenes=len(data['scenes']),matched_sources=(data.get('comparison') or {}).get('matched'),
+                work_months=[m['month'] for m in route.get('months',[]) if m['items']],
+                phases=len(route.get('phases',[])),journey_omitted=bool(data.get('journeyOmitted')),
+                formal_checks='结构、分批索引、指标、引文。另需浏览器核对行为和语义。'),ensure_ascii=False))
             return 0
     else:
         if a.year is not None and not 1970<=a.year<=9998:
@@ -454,8 +462,8 @@ def main(argv=None):
             prepare(a.prepare,f,rows)
             if a.full_read:
                 info,tabs=dialogue.recording(files,origins,y.tzarg(a.tz),f['year'],fence,continuous,a.prepare)
-                annual.register(a.prepare,f,tabs,info)
-                save_file(a.prepare/'continuous.json',json.dumps(dict(openLengths=f['openLengths'],full=info),ensure_ascii=False))
+                require_journey=annual.register(a.prepare,f,tabs,info)
+                save_file(a.prepare/'continuous.json',json.dumps(dict(openLengths=f['openLengths'],full=info,requireJourney=require_journey),ensure_ascii=False))
                 print('C 版全文另存于 dialogue，与上方短摘录分开。分包',len(info['parts']),'覆盖',info['messages'],'配对会话',info['paired'],'读取异常',info['errors'])
                 if info['errors']:return 3
             return 3 if bad else 0

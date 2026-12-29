@@ -1211,6 +1211,93 @@ if(D.annual){
    const btn=node(right,'button','cproof',mode==='bars'?'查看口径和原话  ›':'看原话  ·  '+stamps.length+' 条  ›');
    btn.onclick=()=>proof(page)
  }
+ if(D.journey){
+   const route=D.journey, months=route.months;
+   const sec=node($('#book'),'section','sheet calendar');
+   sec.dataset.label='逐月回看';registry.set('journey',sec);
+   const wrap=node(sec,'div','wrap'),left=node(wrap,'div','copy'),right=node(wrap,'div','scene');
+   const stamp=node(left,'div','by'),heading=node(left,'h2'),caption=node(left,'p');
+   const sheet=node(right,'div','monthBook panel');
+   const ribbon=node(sheet,'div','monthRibbon'),date=node(ribbon,'b'),count=node(ribbon,'span');
+   ribbon.append(buddy('focus'));
+   const rail=node(sheet,'div','monthRail');
+   rail.setAttribute('role','group');rail.setAttribute('aria-label','选择月份，柱高代表输入条数');
+   const list=node(sheet,'div','monthList');
+   const nav=node(sheet,'div','monthNav');
+   const back=node(nav,'button','','‹ 上月'),play=node(nav,'button'),next=node(nav,'button','','下月 ›');
+   const evidence=node(right,'button','cproof','看当月原话  ›');
+   const peak=Math.max(...months.map(m=>m.n),1);
+   const first=months.findIndex(m=>m.items.length);
+   let at=first,timer=null,begun=false;
+   const tabs=months.map((m,i)=>{
+     const tab=node(rail,'button');
+     tab.title=m.month+' 月 · '+(m.n?num(m.n)+' 条输入':'无可读输入');
+     tab.setAttribute('aria-label',tab.title);
+     const bar=node(node(tab,'span'),'i');
+     bar.style.height=m.n?'max(4px,'+(100*m.n/peak)+'%)':'0';
+     node(tab,'b','',String(i+1));
+     tab.onclick=()=>pick(i);
+     tab.onkeydown=e=>{
+       if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+       e.preventDefault();e.stopPropagation();
+       const j=e.key==='Home'?0:e.key==='End'?11:Math.max(0,Math.min(11,i+(e.key==='ArrowLeft'?-1:1)));
+       pick(j);tabs[j].focus({preventScroll:true})
+     };
+     return tab;
+   });
+   function pick(i,auto=false){
+     if(!auto)stop();
+     at=i;
+     const m=months[i],phase=route.phases[m.phase];
+     for(const [j,tab] of tabs.entries())tab.setAttribute('aria-pressed',String(j===i));
+     stamp.textContent=phase?'逐月回看  /  '+phase.period:'逐月回看  /  '+D.year;
+     heading.textContent=phase?phase.focus:m.n?'这一页，留给自己':'这一个月，留白';
+     caption.textContent=phase?phase.change:m.n?'有输入记录，缺少适合展示的对话。':'没有读到当月的提问。你在忙什么，先不猜。';
+     date.textContent=pad(i+1)+' 月';
+     count.textContent=m.n?num(m.n)+' 条输入 · '+m.days+' 个活跃日':'无可读输入';
+     list.replaceChildren();
+     for(const item of m.items){
+       const row=node(list,'div','monthRow');
+       const line=node(row,'div','monthLine');
+       node(line,'b','',item.name);
+       node(line,'span','',item.scope==='moment'?item.refs[0].stamp.slice(0,5).replace('-','.')+' · 片段':
+        (item.scope==='workspace'?'目录':'会话')+' '+num(item.n)+' 条 · '+item.share+'%');
+       node(row,'div','monthAction',item.action);
+     }
+     if(!m.items.length)node(list,'div','monthBlank',m.n?'本月没有公开片段':'这段时间没有可用记录');
+     back.disabled=i===0;next.disabled=i===11;
+     evidence.disabled=!m.items.length;
+     evidence.textContent=m.items.length?'查看 '+m.month+' 月原话与口径  ›':'没有可展示的引文';
+     evidence.onclick=()=>proof({by:m.month+' 月 · 当时你这样说',refs:m.items.flatMap(item=>item.refs).sort((a,b)=>a.stamp.localeCompare(b.stamp)),
+       detail:'本月共 '+num(m.n)+' 条用户输入。'+m.items.filter(it=>it.scope!=='moment').map(it=>
+         it.name+'所在'+(it.scope==='workspace'?'目录':'会话')+'共 '+num(it.n)+' 条，分布在 '+it.days+' 天、'+it.sessions+' 个会话。').join('')+
+         '占比以本月全部输入为分母。目录和会话可能包含其他话题。片段只展示当时的例子。条数和活跃日不代表工时。'});
+     if(!reduced&&sec.classList.contains('on'))list.animate([{opacity:.1,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:300});
+     if(sec.classList.contains('on'))fit();
+   }
+   function stop(){
+     clearTimeout(timer);timer=null;play.textContent='▷ 播放月份';play.setAttribute('aria-pressed','false')
+   }
+   function advance(){
+     if(!sec.classList.contains('on')){stop();return}
+     if(blocked()||document.hidden){timer=setTimeout(advance,450);return}
+     const i=months.findIndex((m,j)=>j>at&&m.items.length);
+     if(i<0){stop();return}
+     pick(i,true);schedule()
+   }
+   function schedule(){
+     play.setAttribute('aria-pressed','true');play.textContent='Ⅱ 暂停';
+     timer=setTimeout(advance,3900+months[at].items.length*1100)
+   }
+   play.onclick=()=>{
+     if(timer!==null){stop();return}
+     if(!months.slice(at+1).some(m=>m.items.length))pick(first);
+     schedule()
+   };
+   back.onclick=()=>pick(at-1);next.onclick=()=>pick(at+1);
+   tracks.set(sec,{enter(){if(!begun){begun=true;pick(first);if(!reduced)schedule()}},leave:stop,reset(){stop();begun=false}});
+   pick(first);
+ }
  for(const [ix,g] of D.annual.groups.entries()){
    for(const [j,id] of g.items.entries()){
      const page=registry.get(id);

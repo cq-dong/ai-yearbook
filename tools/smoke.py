@@ -37,7 +37,10 @@ def check():
         text=demo.read_text(encoding='utf8')
         book=json.JSONDecoder().raw_decode(text.split('const bookData=',1)[1])[0]
         assert book['sample'] and book['total']==48
-        assert sum(len(g['items']) for g in book['annual']['groups'])==17
+        assert sum(len(g['items']) for g in book['annual']['groups'])==20
+        assert len(book['journey']['phases'])==5 and len(book['journey']['months'])==12
+        assert not book['journey']['months'][1]['items']
+        assert book['journey']['months'][4]['items'][0]['name']=='浇花提醒'
         assert book['annual']['pages'][0]['refs'][1]['who']=='AI'
         assert all(t not in text for t in (str(root),'DO_NOT_PRINT','/Users/'))
         assert all(t not in text for t in ('<script src=','src="https:','<iframe src="http'))

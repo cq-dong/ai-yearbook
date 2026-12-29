@@ -42,6 +42,19 @@ if(save)fs.mkdirSync(save,{recursive:true,mode:0o700});
      if(!await page.locator('#readOriginal[open] .citation').count())problems.push([width,n,'无原话']);
      await page.locator('#readOriginal button').click();
     }
+    const months=sec.locator('.monthRail button');
+    if(await months.count()){
+     if(await months.count()!==12)problems.push([width,n,'日历未覆盖十二个月']);
+     const original=await months.evaluateAll(buttons=>buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true'));
+     for(let m=0;m<12;m++){
+      await months.nth(m).click();
+      if((await months.nth(m).getAttribute('aria-pressed'))!=='true')problems.push([width,n,m+1,'选月失败']);
+      const items=await sec.locator('.monthRow').count();
+      if(Boolean(items)!==await sec.locator('.cproof').isEnabled())problems.push([width,n,m+1,'引文入口状态错误']);
+      if(await sec.locator('.monthBook').evaluate(el=>el.scrollWidth>el.clientWidth+2))problems.push([width,n,m+1,'月历超宽']);
+     }
+     await months.nth(original).click();
+    }
     if(await sec.locator('.cproof').count()){
      await sec.locator('.cproof').click();
      if(!await page.locator('#readOriginal[open] .citation').count())problems.push([width,n,'未显示本页引文']);
