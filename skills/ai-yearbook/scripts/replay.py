@@ -132,7 +132,7 @@ def curate(f,rows,story,folder=None):
     if not isinstance(story.get('scenes'),list) or not (0 if cbook else 1)<=len(story['scenes'])<=(12 if cbook else 5 if v7 else 3):
         raise ValueError('需要 1 至 5 幕，旧版脚本至多 3 幕。')
     for key in story:
-        if key not in ('annual','projects','voice','key_ids','snapshot','edition','teaser','outro','encore','scenes','words','team','clock','streak','comments','epithet','portrait'):
+        if key not in ('poem','annual','projects','voice','key_ids','snapshot','edition','teaser','outro','encore','scenes','words','team','clock','streak','comments','epithet','portrait'):
             raise ValueError('未知字段 '+key)
     if 'key_ids' in story:
         ids=story['key_ids']
@@ -349,6 +349,18 @@ def compose(folder,story):
         if {r['id'] for r in users}!={r['id'] for r in rows}:raise ValueError('全文编号与快照不符')
         data=curate(f,users,plan,folder)
         annual.check_chapter(plan['annual'],f,tabs,data,plan,text,check_copy)
+        if 'poem' in plan:
+            poem=plan['poem']
+            if not isinstance(poem,dict):raise ValueError('poem 应包含 title、lines、sources')
+            verse=poem.get('lines')
+            refs=poem.get('sources')
+            ids={p['id'] for p in data['annual']['pages']}
+            if not isinstance(verse,list) or not 4<=len(verse)<=10:
+                raise ValueError('年度诗篇需 4 至 10 行')
+            if not isinstance(refs,list) or not refs or not all(isinstance(k,str) and k in ids for k in refs):
+                raise ValueError('诗篇 sources 需列出对应年度故事的 id')
+            data['poem']=dict(title=text(poem.get('title'),12,'诗题'),
+                              lines=[text(v,22,'诗行') for v in verse],sources=refs)
         return data
     if 'edition' in plan:
         studio.check_read(plan['edition'].get('read'),groups)

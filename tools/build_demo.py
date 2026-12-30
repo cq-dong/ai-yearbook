@@ -35,6 +35,11 @@ def main():
             dict(angle='改口',hook='报名按钮只剩一个字会怎样？',risk='这只是一次试写。',ids=['U39','U40']),
             dict(angle='习惯',hook='删字时有什么不能碰？',risk='海报与邀请函条件不同。',ids=['U19']),
             dict(angle='来宾',hook='给猫留不留座？',risk='没有证据说猫真的来了。',ids=['U43','U44'])],
+            selection={
+                'turn':dict(kind='转折',ids=['U39','U40'],why='用户为让邻居认清入口把省掉的字加了回来，回应开场。'),
+                'plant':dict(kind='例外',ids=['U45','U48'],why='浇花的需求最后交给纸笔，补充对简化交互的另一种选择。'),
+                'phone':dict(kind='变化',ids=['U34','U18','U19'],why='从要求缩短句子到优先照顾手机读者，交代取舍如何变化。'),
+                'three':dict(kind='片段',ids=['U40','U44','U24'],why='把方向、招呼和给猫的邀请并置，收束哪些东西舍不得删。')},
             pick='改口',reason='从删字到捡字，观众可以亲手来一遍。'))
         editor.approve(w,'self','虚构样例逐项核对了入口改字、来宾和邀请函三组引文。')
         book=replay.compose(w,w/'story.json')

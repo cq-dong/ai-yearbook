@@ -32,7 +32,7 @@ description: 根据本机各编程 Harness 的会话、本人备份或授权导�
 
 1. 用相同范围运行 `python3 scripts/replay.py FLAGS --scan` 和 `python3 scripts/replay.py FLAGS --prepare "WORK" --full-read`。WORK 务必放在私有目录。退出 3 有读取缺口，先检查覆盖，2 表示输入或结构异常。未授权读取对话时只做统计。
 2. 已有完整快照时从这里续跑，不重新采集。按[逐包阅读](references/reading.md)通读 dialogue 并写笔记。每包同时找工作事实和有转折的现场，保留相关原话编号。已有有效笔记可复用，禁止程序代填。主创等所有笔记齐了再选题。采集和阅读的缺口需说明。
-3. **必读[取材、互动与审稿](references/editor.md)**。执行 `python3 -B scripts/editor.py WORK collect`，读完两份素材和线索。回到原对话，比较几种不同的讲法后写 pitches.json。再按[年度篇](references/annual.md)和[全年轨迹](references/journey.md)从 annual.seed.json 写 story.json。按事实安排工作变化、具体选择、轻松场面、反例和结尾。有合适的故事优先匹配内置动作，不设固定比例和页数。
+3. **必读[取材、互动与审稿](references/editor.md)**。执行 `python3 -B scripts/editor.py WORK collect`，读完两份素材和线索。回到原对话，比较几种不同的讲法后写 pitches.json。优先比较跨月变化与反复习惯，单次事件要交代对主线的意义。标题写用户的选择，日期和来源由引文承载。在 pitches.json.selection 逐页记录用户证据、类型与入选理由，详见编辑手册。再按[年度篇](references/annual.md)和[全年轨迹](references/journey.md)从 annual.seed.json 写 story.json。按事实安排工作变化、具体选择、轻松场面、反例和结尾。有合适的故事优先匹配内置动作，不设固定比例和页数。
 4. 运行 `python3 -B scripts/replay.py --check WORK` 与 `python3 -B scripts/editor.py WORK audit`。修正事实、时差、雷同、遗漏项目和开头没兑现的问题。按编辑手册独立审稿或自审、signoff，再用 `python3 -B scripts/replay.py --compose WORK --out OUT`。修改后需重新审阅。技能目录外的新绝对路径替换 WORK 和 OUT。
 5. 用 `node scripts/probe.cjs "OUT/replay.html" "WORK/screens"` 做桌面和窄屏检查，并实际试目录、月份、故事动作、引文、重播、静音和导出。无浏览器时明确未验收。交付时附来源、日期范围、配对和单方会话数、阅读缺口与有意思的一幕。分享前先检查海报，私有报告、选题和笔记不公开。
 
@@ -47,3 +47,12 @@ description: 根据本机各编程 Harness 的会话、本人备份或授权导�
 ## 安装和附加输出
 
 解压后将整个 ai-yearbook 放入客户端的 skills 目录。也可以直接让支持文件的智能体解压并执行本文件。推荐说“用 $ai-yearbook 根据我的会话生成今年的 AI 年度回放”。需要 SQLite 时另运行 `python3 scripts/yearbook.py FLAGS --out "STATS"`，见 [SQL](sql/yearbook.sql) 和 [视图](sql/schema.sql)。HTML 无需安装依赖。
+
+## 年度诗篇
+
+编写 C 版 story.json 时，默认在顶层加入 poem 对象。title 为 12 字以内的诗题，lines 为 4 至 10 个短行，每行最多 22 字，建议两行一节。sources 列出支撑诗中场景的 annual.pages 中的 id。证据不足时可略过，旧稿保持兼容。
+从不同月份选两件具体小事，让相同的动作、物件或口头禅贯穿，结尾让读者看见这个人如何做选择。不要罗列成绩、虚构心情、套用固定意象或抢先问新年的问题。审稿时逐行回查，只有逐字原话可用引号。纪念卡后自动逐行亮起，#poem 直达。核对窄屏和减少动态效果模式。
+
+## 写给屏幕另一端的你
+
+回放在画像后自动追加三幕信件。前面的个性化结尾用一件真实小事收住，留给片尾从共同写答案、推翻重来到人生没有标准答案的转折。保持 AI 第一人称、短句、留白，不替读者作答。渲染器根据清晨和深夜的记录切换回忆。用 #letter 和 #wish 预览，测试中文输入、回车、修改、重播。愿望仅留在当前页面，不写入海报、文件或网络。剪视频时停在空白输入光标，保留读者的回答空间。

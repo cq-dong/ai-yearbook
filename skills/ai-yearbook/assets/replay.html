@@ -897,6 +897,34 @@ body[data-stage=calendar] :is(header,footer){color:#142853}
  .calendar .monthLine{flex-wrap:wrap;gap:3px}
  .calendar .monthRow{padding:2.4% 0}
 }
+section.afterword.verse{background:radial-gradient(ellipse at 46% 118%,#a26153,transparent 45%),linear-gradient(#11142b,#30305b)}
+.verse .letterMark{margin:0}
+.verse .letterTitle{letter-spacing:.1em}
+.verse .letterBody{font-size:clamp(15px,3.65vw,26px);line-height:1.8}
+.poemLine:nth-child(odd):not(:first-child){margin-top:.7em}
+.verse.on .poemLine{animation:letterBloom .85s both}
+.verse .poemLine:last-child{color:#ffdf97}
+@media(prefers-reduced-motion:reduce){.verse.on .poemLine{animation:none}}
+section.afterword{--base:#11142b;background:radial-gradient(ellipse at 50% 115%,#634164 0,transparent 52%),radial-gradient(ellipse at 12% 0,#293461,transparent 58%),var(--base);color:#fff7e8}
+.afterword .wrap{display:flex;flex-direction:column;text-align:center;gap:clamp(12px,3vh,35px);width:min(92vw,920px);font-family:"Songti SC","Noto Serif CJK SC",serif}
+.letterMark,.signature,.wishHint,.again{font:500 clamp(12px,1.6vw,17px)/1.6 system-ui;color:#d3cde5}
+.letterMark{color:#ffda8a;letter-spacing:.12em;margin-bottom:2vh}
+.letterBody,.letterTitle{white-space:pre-line;line-height:1.75;font-size:clamp(15px,3.95vw,29px)}
+.letterTitle{font-weight:700;font-size:clamp(20px,5.35vw,44px);color:#ffdf97;line-height:1.5}
+.afterword.on .letterTitle{animation:letterBloom 1.6s both}
+@keyframes letterBloom{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wish{display:flex;width:min(78vw,490px);border-bottom:1px solid #ffdea894;align-items:center;gap:8px}
+.wish input{min-width:0;flex:1;font:400 19px/2.4 system-ui;color:white;caret-color:#ffdf97;background:none;border:0}
+.wish input::placeholder{color:#eee1dc}
+.wish button{color:#ffdf97;font-size:23px;padding:6px}
+.wish.signed{border:0;justify-content:center;order:2}
+.wish.signed button,.again{font:14px system-ui;color:#ffdf97}
+.wishHint,.again{order:3}
+.wishReply{overflow-wrap:anywhere;font-size:21px;max-width:min(80vw,550px)}
+.wishReply:empty{display:none}
+.wish:has(input:placeholder-shown):not(:focus-within)::before{content:"";background:#ffdf97;width:2px;height:23px;animation:pen 1.2s steps(2) infinite}
+@keyframes pen{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.afterword.on .letterTitle,.afterword .wish:before{animation:none!important}}
 </style></head>
 <body>
 <header><button class="brand" id="directory" aria-label="打开章节目录"><span id="face"></span><span id="edition">__YEAR__ 年度回放</span><svg width="13" height="8" viewBox="0 0 13 8" fill="none"><path d="M1 1 6.5 6.5 12 1" stroke="currentColor" stroke-width="1.8"/></svg></button>

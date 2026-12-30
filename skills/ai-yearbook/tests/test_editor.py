@@ -60,6 +60,8 @@ def build_fixture(root, only_user=False):
     editor.save(w/'story.json',story)
     pitches=dict(options=[dict(angle='一盏灯',hook='关灯后，还有什么亮着？',ids=['U1'],risk='没有看到最后成图。')],
                  pick='一盏灯',reason='一系列关于一张卡片的决定。',limited='仅有一组短对话。')
+    pitches['selection']={p['id']:dict(kind='片段',ids=[q['id'] for q in p['refs'] if q['id'].startswith('U')],
+        why='用这次对灯光的选择解释委托中的变化'+p['id']) for p in pages}
     editor.save(w/'pitches.json',pitches)
     return w,pool,rows
 
@@ -96,6 +98,54 @@ class EditorialTests(unittest.TestCase):
         self.assertNotIn('pitches.json',html)
         data['teaser']='一份不同的草稿'
         with self.assertRaises(ValueError):editor.verify_review(w,data)
+
+    def test_private_story_evidence(self):
+        w,_,rows=build_fixture(self.root)
+        book=replay.compose(w,w/'story.json')
+        plan=editor.read(w/'story.json')
+        pitches=editor.read(w/'pitches.json')
+        page=book['annual']['pages'][0]
+        sel=pitches['selection'][page['id']]
+        def check():
+            return editor.check_selection(book,plan,pitches,rows)
+        original=page['by']
+        for label in ['三月 · WorkBuddy','Codex','2025 年 3 月 / Codex']:
+            page['by']=label
+            with self.assertRaisesRegex(ValueError,'来源'):check()
+        page['by']='你让 Codex 换了画法'
+        check()
+        page['by']=original
+        for bad in [['U6'],['A2'],['U99999'],[],None]:
+            sel['ids']=bad
+            with self.assertRaisesRegex(ValueError,'编号'):check()
+        sel['ids']=['U1','U3']
+        for kind in ['习惯','变化']:
+            sel['kind']=kind
+            with self.assertRaisesRegex(ValueError,'不同'):check()
+        later=[list(r) for r in rows]
+        for r in later:
+            if r[5]=='U3':r[4]='2025-06-09T12:00:00'
+        proof=editor.check_selection(book,plan,pitches,later)
+        self.assertEqual(proof[page['id']]['months'],['2025-03','2025-06'])
+        sel['kind']='片段'
+        with self.assertRaisesRegex(ValueError,'scopeLimit'):
+            editor.check_selection(book,plan,pitches,later)
+        pitches['scopeLimit']='只有两个无关的独立任务，没有可比的要求'
+        editor.check_selection(book,plan,pitches,later)
+        del pitches['selection'][page['id']]
+        with self.assertRaisesRegex(ValueError,'selection'):check()
+
+    def test_rationale_is_private_and_signed(self):
+        w,_,_=build_fixture(self.root)
+        editor.approve(w,'self','回查了原始对话中的问题和选择。')
+        book=replay.compose(w,w/'story.json')
+        pitch=editor.read(w/'pitches.json')
+        item=next(iter(pitch['selection'].values()))
+        for doc in [book,editor.read(w/'reader-copy.json')]:
+            self.assertNotIn(item['why'],str(doc))
+        item['why']='补充了从修改路灯到交接给另一位画师的细节'
+        editor.save(w/'pitches.json',pitch)
+        with self.assertRaisesRegex(ValueError,'重新审稿'):editor.verify_review(w,book)
 
     def test_one_month_no_assistant(self):
         w,pool,rows=build_fixture(self.root,True)

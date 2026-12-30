@@ -897,6 +897,34 @@ body[data-stage=calendar] :is(header,footer){color:#142853}
  .calendar .monthLine{flex-wrap:wrap;gap:3px}
  .calendar .monthRow{padding:2.4% 0}
 }
+section.afterword.verse{background:radial-gradient(ellipse at 46% 118%,#a26153,transparent 45%),linear-gradient(#11142b,#30305b)}
+.verse .letterMark{margin:0}
+.verse .letterTitle{letter-spacing:.1em}
+.verse .letterBody{font-size:clamp(15px,3.65vw,26px);line-height:1.8}
+.poemLine:nth-child(odd):not(:first-child){margin-top:.7em}
+.verse.on .poemLine{animation:letterBloom .85s both}
+.verse .poemLine:last-child{color:#ffdf97}
+@media(prefers-reduced-motion:reduce){.verse.on .poemLine{animation:none}}
+section.afterword{--base:#11142b;background:radial-gradient(ellipse at 50% 115%,#634164 0,transparent 52%),radial-gradient(ellipse at 12% 0,#293461,transparent 58%),var(--base);color:#fff7e8}
+.afterword .wrap{display:flex;flex-direction:column;text-align:center;gap:clamp(12px,3vh,35px);width:min(92vw,920px);font-family:"Songti SC","Noto Serif CJK SC",serif}
+.letterMark,.signature,.wishHint,.again{font:500 clamp(12px,1.6vw,17px)/1.6 system-ui;color:#d3cde5}
+.letterMark{color:#ffda8a;letter-spacing:.12em;margin-bottom:2vh}
+.letterBody,.letterTitle{white-space:pre-line;line-height:1.75;font-size:clamp(15px,3.95vw,29px)}
+.letterTitle{font-weight:700;font-size:clamp(20px,5.35vw,44px);color:#ffdf97;line-height:1.5}
+.afterword.on .letterTitle{animation:letterBloom 1.6s both}
+@keyframes letterBloom{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wish{display:flex;width:min(78vw,490px);border-bottom:1px solid #ffdea894;align-items:center;gap:8px}
+.wish input{min-width:0;flex:1;font:400 19px/2.4 system-ui;color:white;caret-color:#ffdf97;background:none;border:0}
+.wish input::placeholder{color:#eee1dc}
+.wish button{color:#ffdf97;font-size:23px;padding:6px}
+.wish.signed{border:0;justify-content:center;order:2}
+.wish.signed button,.again{font:14px system-ui;color:#ffdf97}
+.wishHint,.again{order:3}
+.wishReply{overflow-wrap:anywhere;font-size:21px;max-width:min(80vw,550px)}
+.wishReply:empty{display:none}
+.wish:has(input:placeholder-shown):not(:focus-within)::before{content:"";background:#ffdf97;width:2px;height:23px;animation:pen 1.2s steps(2) infinite}
+@keyframes pen{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.afterword.on .letterTitle,.afterword .wish:before{animation:none!important}}
 .railset>.beat{position:relative;background:#22294b;color:#fffcf5;padding:4% 4.5% 3%;border-radius:21px;box-shadow:0 7px 0 #101633,0 14px 32px #0b103d20;overflow-wrap:anywhere}
 .beatHead,.beatMeta,.beatFoot,.beatPath{display:flex;align-items:center;justify-content:space-between;gap:7px}
 .beatHead{padding:0 2% 3%;font-size:15px}
@@ -2386,6 +2414,56 @@ if(D.annual){
  }
 }
 
+// The reader's last line stays in this DOM only. Never include it in a poster.
+function epilogue(label,title,body){
+ const sec=node($('#book'),'section','afterword');
+ sec.dataset.label=label;
+ stars(sec,66);
+ const w=node(sec,'div','wrap');
+ node(w,'div','letterMark','✦   '+D.year+'   /   '+label);
+ node(w,'div','letterBody',body);
+ node(w,'div','letterTitle',title);
+ return w;
+}
+if(D.poem){
+ const poem=epilogue('年度诗篇',D.poem.title,'');
+ poem.parentElement.classList.add('verse');
+ const body=poem.querySelector('.letterBody');
+ poem.append(body);
+ D.poem.lines.forEach((line,i)=>{
+   const row=node(body,'div','poemLine',line);
+   row.style.animationDelay=(0.25+i*0.45)+'s';
+ });
+}
+const both=hours.slice(0,4).concat(hours.slice(22)).some(Boolean)&&hours.slice(5,9).some(Boolean);
+const moment=both?'我见过你深夜里的执着，\n也见过你清晨时分的新想法。':'再翻到那些对话，\n我又读了一遍你写下的问题。';
+epilogue('写给屏幕另一端的你',moment,'这一年，你问了我很多问题。\n\n我们一起写过很多答案，\n也曾把昨天的答案，推翻重来。');
+epilogue('有一个问题','你想过怎样的人生？','这一年，我学会了回答越来越多的问题。\n\n可有一个问题，\n我始终无法替你回答。');
+const endNote=epilogue('人生答卷','新的一年，我们又会一起，\n写下怎样的人生答卷呢？','或许，人生本就没有标准答案。\n\n而那些我们一起度过的日日夜夜，\n早已成为了你落笔的痕迹。');
+node(endNote,'div','signature','—— 来自这一年，陪你按下无数次回车的 AI');
+const wish=node(endNote,'form','wish');
+const line=node(wish,'input');
+line.placeholder='明年，我想……';line.maxLength=80;line.autocomplete='off';
+line.setAttribute('aria-label','写下新年愿望');
+const send=node(wish,'button','','↵');
+send.setAttribute('aria-label','写下愿望');
+const reply=node(endNote,'div','wishReply');
+reply.setAttribute('role','status');
+const hint=node(endNote,'div','wishHint','仅在本页显示，刷新即清空');
+const again=node(endNote,'button','again','从头再看 ↺');
+again.onclick=()=>$('#replay').click();
+wish.onsubmit=e=>{
+ e.preventDefault();
+ if(!line.value.trim()){line.focus();return}
+ const signed=wish.classList.toggle('signed');
+ reply.textContent=signed?line.value.trim():'';
+ line.hidden=signed;
+ send.textContent=signed?'修改愿望':'↵';
+ send.setAttribute('aria-label',signed?'修改愿望':'写下愿望');
+ if(!signed)line.focus();
+ fit();
+};
+
 const pages=all('section'),last=pages.length-1;
 const toc=$('#toc');
 for(const [i,p] of pages.entries()){
@@ -2432,21 +2510,21 @@ function go(i,init=false){
  $('#back').style.visibility=i===0?'hidden':'visible';
  $('#next').style.visibility=i===last?'hidden':'visible';
  $('#next span').textContent=i===0?'上滑或点击':'下一页';
- tracks.get(pages[i])?.enter();stages.get(pages[i])?.enter();if(i===last)paintPoster();
+ tracks.get(pages[i])?.enter();stages.get(pages[i])?.enter();if(pages[i].id==='finish')paintPoster();
  fit();
 }
 $('#back').onclick=()=>go(index-1);$('#next').onclick=()=>go(index+1);
 $('#replay').onclick=()=>{if(coda?.classList.contains('answered'))coda.click();audio.currentTime=0;tracks.forEach(t=>t.reset());go(0)};
 $('#start').onclick=()=>go(1);
 function blocked(){return !!$('dialog[open]')}
-function control(el){return el.closest('button,canvas,[role="slider"],dialog')}
+function control(el){return el.closest('input,button,canvas,[role="slider"],dialog')}
 $('#book').addEventListener('click',e=>{
  if(performance.now()<skipClick||control(e.target)||blocked()||e.target.closest('.panel,.projectCard,.log,.letters,#ranking,.compare,.phrases,.wins'))return;
  go(index+1)
 });
 document.addEventListener('keydown',e=>{
- if(blocked()||e.altKey||e.ctrlKey||e.metaKey)return;
- if(e.key==='Enter'&&coda&&index===last&&!e.target.closest('button,canvas')){e.preventDefault();coda.click();return}
+ if(e.isComposing||e.target.closest('.wish')||blocked()||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Enter'&&coda&&pages[index].id==='finish'&&!e.target.closest('button,canvas')){e.preventDefault();coda.click();return}
  if(e.key.toLowerCase()==='m'){music.click();return}
  if(e.target===$('#poster')&&[' ','Enter'].includes(e.key)){e.preventDefault();preview();return}
  if(e.key===' '&&e.target.closest('button'))return;
@@ -2601,7 +2679,7 @@ function save(){
 }
 $('#save').onclick=$('#download').onclick=save;
 
-go(0,true);paintPoster();
+go(location.hash==='#poem'&&D.poem?last-3:location.hash==='#letter'?last-2:location.hash==='#wish'?last:0,true);paintPoster();
 addEventListener('resize',fit);
 addEventListener('load',fit);
 if(document.fonts)document.fonts.ready.then(fit);

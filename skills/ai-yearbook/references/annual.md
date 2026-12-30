@@ -43,7 +43,7 @@ python3 scripts/dialogue.py "WORK" note 1 包尾十位码 U编号 "写入你阅�
 复制 annual.seed.json 为 story.json，保留 snapshot 和 annual.archive。填入 edition.title。沿用封面色、图形、转场、配乐与排版。阅读核验由 notes 完成，edition.read 在 C 版保留空数组。可选的 portrait 字段见 [内置画像册](portraits.md)。teaser、outro、projects、voice、comments 的写法见 [编排约定](studio.md)。原有模块以初始 groups.items 为准，cover 首位，finish 末位。每个模块在 groups 的 items 中恰好出现一次。
 
 - annual.groups 为按顺序排列的章节。每章是 name 和 items。每个 items 条目对应一个页面 id。新增内容写入 annual.pages 并放入相应章节。没有固定总页数。短卡可按[内置动作表](editor.md)增加 action。特殊情况可按 studio.md 在 scenes 中写沙箱场景并用 scene1、scene2 引用。不要重做视觉系统。
-- 每个新增页有 id（小写英文开头）、style、by（短名）、title（不超过 23 字、两行）、body（不超过 78 字、四行）、refs，选填 detail（原话浮层补充口径，最多 136 字）、sameProject。用换行照顾中文节奏。refs 是按时间排列的一到五条引用，至少一条 U，格式为 {"id":"U8","quote":"连续原话"}。编号以本次全文为准。quote 最多 54 字，不跨行，不得含地址、链接、账号或隐私。
+- 每个新增页有 id（小写英文开头）、style、by（写用户的动作或决定，不能仅用月份和客户端名）、title（不超过 23 字、两行）、body（不超过 78 字、四行）、refs，选填 detail（原话浮层补充口径，最多 136 字）、sameProject。用换行照顾中文节奏。refs 是按时间排列的一到五条引用，至少一条 U，格式为 {"id":"U8","quote":"连续原话"}。编号以本次全文为准。quote 最多 54 字，不跨行，不得含地址、链接、账号或隐私。
 - dialog 使用同一会话的用户和助手文字。pair、strip 可并置两三段真实引文。以上每页最多三条。选择 relay 时，填写一段至少十二字的共同原话，并设 sameProject 为 true，助手先，用户后，至少两个不同客户端，且每条引文均含原句。先语义核对任务确实被带到另一处。对话页可用 echo 核对同一任务内的重复语句，refs 顺序是用户输入、首条和末条匹配的助手回应，{{echoCount}} 只统计这轮内含该短语的 A 段数。
 - bars 和 letter 在 refs 以外再填 lines 数组，二至三项，含 label 和 detail。bars 每行还需 stat，必须是 analysis.json 中 values 的键名。单位应相同。letter 把总结写成两三句话，点开可查原文。正文数字用 {{指标键}}，日期、相邻秒差、约数分钟可用 {{date1}}、{{gap2}}、{{minutes2}}。原话不使用变量。
 - analysis.json 的 sources 和 phrases 从第一个开始计数。phase1、phase2、phase3 表示同一批活跃日的早中晚，Tool1 是消息量第一的客户端。phase1Tool1N 是该段该工具开场会话数，Length 为首条输入处理后字数中位数，Inputs 是该工具该段全部输入数。month1、month2 的日期见 months，以末条记录所在月和上一个月可比较的完整日期为准。W 后接工作区编号，N 为条数，Share 为输入占比，Days 为活跃日期数。只用本次可用键。

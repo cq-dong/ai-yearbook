@@ -1309,6 +1309,56 @@ if(D.annual){
  }
 }
 
+// The reader's last line stays in this DOM only. Never include it in a poster.
+function epilogue(label,title,body){
+ const sec=node($('#book'),'section','afterword');
+ sec.dataset.label=label;
+ stars(sec,66);
+ const w=node(sec,'div','wrap');
+ node(w,'div','letterMark','✦   '+D.year+'   /   '+label);
+ node(w,'div','letterBody',body);
+ node(w,'div','letterTitle',title);
+ return w;
+}
+if(D.poem){
+ const poem=epilogue('年度诗篇',D.poem.title,'');
+ poem.parentElement.classList.add('verse');
+ const body=poem.querySelector('.letterBody');
+ poem.append(body);
+ D.poem.lines.forEach((line,i)=>{
+   const row=node(body,'div','poemLine',line);
+   row.style.animationDelay=(0.25+i*0.45)+'s';
+ });
+}
+const both=hours.slice(0,4).concat(hours.slice(22)).some(Boolean)&&hours.slice(5,9).some(Boolean);
+const moment=both?'我见过你深夜里的执着，\n也见过你清晨时分的新想法。':'再翻到那些对话，\n我又读了一遍你写下的问题。';
+epilogue('写给屏幕另一端的你',moment,'这一年，你问了我很多问题。\n\n我们一起写过很多答案，\n也曾把昨天的答案，推翻重来。');
+epilogue('有一个问题','你想过怎样的人生？','这一年，我学会了回答越来越多的问题。\n\n可有一个问题，\n我始终无法替你回答。');
+const endNote=epilogue('人生答卷','新的一年，我们又会一起，\n写下怎样的人生答卷呢？','或许，人生本就没有标准答案。\n\n而那些我们一起度过的日日夜夜，\n早已成为了你落笔的痕迹。');
+node(endNote,'div','signature','—— 来自这一年，陪你按下无数次回车的 AI');
+const wish=node(endNote,'form','wish');
+const line=node(wish,'input');
+line.placeholder='明年，我想……';line.maxLength=80;line.autocomplete='off';
+line.setAttribute('aria-label','写下新年愿望');
+const send=node(wish,'button','','↵');
+send.setAttribute('aria-label','写下愿望');
+const reply=node(endNote,'div','wishReply');
+reply.setAttribute('role','status');
+const hint=node(endNote,'div','wishHint','仅在本页显示，刷新即清空');
+const again=node(endNote,'button','again','从头再看 ↺');
+again.onclick=()=>$('#replay').click();
+wish.onsubmit=e=>{
+ e.preventDefault();
+ if(!line.value.trim()){line.focus();return}
+ const signed=wish.classList.toggle('signed');
+ reply.textContent=signed?line.value.trim():'';
+ line.hidden=signed;
+ send.textContent=signed?'修改愿望':'↵';
+ send.setAttribute('aria-label',signed?'修改愿望':'写下愿望');
+ if(!signed)line.focus();
+ fit();
+};
+
 const pages=all('section'),last=pages.length-1;
 const toc=$('#toc');
 for(const [i,p] of pages.entries()){
@@ -1355,21 +1405,21 @@ function go(i,init=false){
  $('#back').style.visibility=i===0?'hidden':'visible';
  $('#next').style.visibility=i===last?'hidden':'visible';
  $('#next span').textContent=i===0?'上滑或点击':'下一页';
- tracks.get(pages[i])?.enter();stages.get(pages[i])?.enter();if(i===last)paintPoster();
+ tracks.get(pages[i])?.enter();stages.get(pages[i])?.enter();if(pages[i].id==='finish')paintPoster();
  fit();
 }
 $('#back').onclick=()=>go(index-1);$('#next').onclick=()=>go(index+1);
 $('#replay').onclick=()=>{if(coda?.classList.contains('answered'))coda.click();audio.currentTime=0;tracks.forEach(t=>t.reset());go(0)};
 $('#start').onclick=()=>go(1);
 function blocked(){return !!$('dialog[open]')}
-function control(el){return el.closest('button,canvas,[role="slider"],dialog')}
+function control(el){return el.closest('input,button,canvas,[role="slider"],dialog')}
 $('#book').addEventListener('click',e=>{
  if(performance.now()<skipClick||control(e.target)||blocked()||e.target.closest('.panel,.projectCard,.log,.letters,#ranking,.compare,.phrases,.wins'))return;
  go(index+1)
 });
 document.addEventListener('keydown',e=>{
- if(blocked()||e.altKey||e.ctrlKey||e.metaKey)return;
- if(e.key==='Enter'&&coda&&index===last&&!e.target.closest('button,canvas')){e.preventDefault();coda.click();return}
+ if(e.isComposing||e.target.closest('.wish')||blocked()||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Enter'&&coda&&pages[index].id==='finish'&&!e.target.closest('button,canvas')){e.preventDefault();coda.click();return}
  if(e.key.toLowerCase()==='m'){music.click();return}
  if(e.target===$('#poster')&&[' ','Enter'].includes(e.key)){e.preventDefault();preview();return}
  if(e.key===' '&&e.target.closest('button'))return;
@@ -1524,7 +1574,7 @@ function save(){
 }
 $('#save').onclick=$('#download').onclick=save;
 
-go(0,true);paintPoster();
+go(location.hash==='#poem'&&D.poem?last-3:location.hash==='#letter'?last-2:location.hash==='#wish'?last:0,true);paintPoster();
 addEventListener('resize',fit);
 addEventListener('load',fit);
 if(document.fonts)document.fonts.ready.then(fit);

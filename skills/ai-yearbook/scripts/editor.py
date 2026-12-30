@@ -282,7 +282,67 @@ def review_copy(book):
             if isinstance(page,dict):
                 page={k:v for k,v in page.items() if k not in ('markup','id','after')}
             pages.append(dict(page=len(pages)+1,chapter=group['name'],content=page))
+    if book.get('poem'):
+        pages.append(dict(page=len(pages)+1,chapter='年度诗篇',content=book['poem']))
     return pages
+
+
+def check_selection(book, plan, pitches, tabs):
+    """Private editorial evidence. Never serialize rationales into the public book."""
+    cards = {p['id']: p for p in plan['annual']['pages']}
+    selection = pitches.get('selection', {})
+    if not isinstance(selection, dict) or set(selection) != set(cards):
+        missing = sorted(set(cards) - set(selection)) if isinstance(selection, dict) else sorted(cards)
+        raise ValueError('pitches.json 的 selection 必须逐一对应 annual.pages，删除多余项，缺少 '+', '.join(missing))
+    users = {r[5]:r for r in tabs if r[5].startswith('U')}
+    sources = {r[2] for r in tabs if r[2]}
+    def compact(s):
+        return re.sub(r'[\W_]+', '', s.casefold())
+    def metadata(s):
+        label = compact(s)
+        for src in sources:
+            name = compact(src)
+            if not name or name not in label:
+                continue
+            rest = label.replace(name, '', 1)
+            if not rest or re.fullmatch(r'[零〇一二三四五六七八九十百年月日季度第上下半年\d]+', rest):
+                return True
+        return False
+
+    for group in book['annual']['groups']:
+        if metadata(group['name']):
+            raise ValueError('章节名只写了来源或日期，请改为用户在做的事。')
+    rendered = {p['id']: p for p in book['annual']['pages']}
+    seen = set()
+    evidence = {}
+    for key, page in cards.items():
+        item = selection[key]
+        if not isinstance(item, dict) or item.get('kind') not in ('变化','习惯','转折','例外','片段'):
+            raise ValueError(key+' 请写 selection.kind，选变化、习惯、转折、例外或片段')
+        for field in ('by','title'):
+            if metadata(rendered[key][field]):
+                raise ValueError(key+' 的 '+field+' 只有时间或来源，改写为具体行动或选择，来源已在引文中。')
+        why = item.get('why')
+        if not isinstance(why,str) or len(compact(why))<10 or compact(why) in seen:
+            raise ValueError(key+' 需用自己的话解释用户做了什么、这页给全篇增加了什么，至少十字，不可重复。')
+        seen.add(compact(why))
+        ids = item.get('ids')
+        quoted = {q['id'] for q in page['refs'] if q['id'].startswith('U')}
+        if not isinstance(ids,list) or not all(isinstance(i,str) and i in users for i in ids) or not quoted.intersection(ids):
+            raise ValueError(key+' 的 selection.ids 必须为真实用户编号列表，至少一个来自本页 U 引文。')
+        months = sorted({users[i][4][:7] for i in ids})
+        days = {users[i][4][:10] for i in ids}
+        if item['kind']=='变化' and len(months)<2:
+            raise ValueError(key+' 的跨月变化需要不同月份的用户证据。短期改主意可用转折。')
+        if item['kind']=='习惯' and len(days)<2:
+            raise ValueError(key+' 的习惯需不同日期的用户证据，不能由一次对话推断。')
+        evidence[key] = dict(kind=item['kind'], months=months, days=len(days))
+    if len({r[4][:7] for r in users.values()})>1 and not any(
+            e['kind'] in ('变化','习惯') and len(e['months'])>1 for e in evidence.values()):
+        reason = pitches.get('scopeLimit')
+        if not isinstance(reason,str) or len(compact(reason))<10:
+            raise ValueError('缺少有跨月依据的变化或习惯。先比较不同月份，无法比较时用 pitches.scopeLimit 说明原因，勿硬凑。')
+    return evidence
 
 
 def audit(folder):
@@ -298,6 +358,7 @@ def audit(folder):
     tabs=dialogue.unpack(folder,read(folder/'continuous.json')['full'],require=True)
     pitch=verify_pitches(folder,tabs)
     result=feedback(book,plan,pool,tabs)
+    result['evidence']=check_selection(book,plan,read(folder/'pitches.json'),tabs)
     result['version']=fingerprint([book,pitch])
     save(folder/'editor-report.json',result)
     save(folder/'reader-copy.json',review_copy(book))
@@ -322,6 +383,7 @@ def verify_review(folder,book):
     previous=read(folder/'leads.json')
     pool=collect(folder)
     tabs=dialogue.unpack(folder,read(folder/'continuous.json')['full'],require=True)
+    check_selection(book,read(folder/'story.json'),read(folder/'pitches.json'),tabs)
     if (review.get('reviewer') not in ('independent','self') or not isinstance(review.get('verdict'),str)
             or len(review['verdict'].strip())<12 or previous!=pool
             or review.get('version')!=fingerprint([book,verify_pitches(folder,tabs)])):
